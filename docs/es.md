@@ -117,7 +117,16 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
 
 - **Persiana TaHoma**: una persiana, cuánto está abierta, su estado, sus
   lamas, su posición «My» y su batería (persianas solares), con los botones
-  abrir, parar, «My» y cerrar.
+  abrir, parar, «My» y cerrar. Para un motor con modo discreto: una línea
+  «Modo discreto» y el ajuste **Botones discretos**, que hace abrir y cerrar
+  este widget a velocidad lenta.
+- **Modo discreto de cada persiana**: una persiana cuyo motor tiene velocidad
+  lenta recibe un interruptor «Modo discreto» (para las persianas ya creadas,
+  añadirlo con **Actualizar** en la pestaña Descubrir). Mientras está
+  activado, todas las órdenes de Gladys a esa persiana (abrir, cerrar,
+  posición, botones, escenas) van a velocidad lenta. Se puede activar por la
+  noche y desactivar por la mañana en una escena; se conserva tras un
+  reinicio.
 - **Caja TaHoma**: las persianas de un vistazo, el canal en uso, el firmware,
   los dispositivos que no responden y un botón para leer de nuevo los
   estados. Gladys muestra ocho tarjetas como máximo: más allá, se muestran

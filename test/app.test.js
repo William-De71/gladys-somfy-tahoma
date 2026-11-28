@@ -63,7 +63,10 @@ test('discovery: every device Gladys can show, ids from the deviceURL, never pol
     assert.equal(living.name, 'Volet séjour');
     assert.equal(living.should_poll, false);
     assert.equal(living.poll_frequency, undefined);
-    assert.deepEqual(keys(living), ['state', 'position']);
+    // `discreet`: the motor offers low speed (setClosureAndLinearSpeed).
+    assert.deepEqual(keys(living), ['state', 'position', 'discreet']);
+    assert.equal(featureOf(living, 'discreet').name, 'Mode discret');
+    assert.equal(featureOf(living, 'discreet').read_only, false);
     assert.equal(featureOf(living, 'state').name, 'Ouvrir / fermer');
     assert.deepEqual(living.params, [
       { name: 'TAHOMA_DEVICE_URL', value: LIVING },
@@ -691,6 +694,116 @@ test('discreet: low speed closure like the TaHoma app, only where the motor offe
       assert.equal(refused.success, false, JSON.stringify(fields));
       assert.match(refused.error, error);
     }
+  } finally {
+    await stop();
+  }
+});
+
+test('discreet switch: every command of the cover at low speed, kept in /data', async () => {
+  const storage = memoryStorage();
+  const first = await setup({ storage });
+  try {
+    const { fake, app, server } = first;
+    await settle(app);
+    const last = () => executions(server).at(-1).actions[0].commands;
+    const switchId = `${device(LIVING)}:discreet`;
+    assert.equal(fake.lastState(switchId), 0);
+    ok(await setValue(fake, device(LIVING), 'discreet', 1));
+    await app.flushStates();
+    assert.equal(fake.lastState(switchId), 1);
+    assert.deepEqual(storage.files['discreet.json'], [device(LIVING)]);
+    ok(await setValue(fake, device(LIVING), 'state', 1));
+    assert.deepEqual(last(), [{ name: 'setClosureAndLinearSpeed', parameters: [0, 'lowspeed'] }]);
+    ok(await setValue(fake, device(LIVING), 'position', 25));
+    assert.deepEqual(last(), [{ name: 'setClosureAndLinearSpeed', parameters: [75, 'lowspeed'] }]);
+    ok(await setValue(fake, device(LIVING), 'state', 0));
+    assert.deepEqual(last(), [{ name: 'stop', parameters: [] }]);
+    // A scene action without the option follows the switch.
+    ok(await fake.sceneAction('send_command', { device: device(LIVING), command: 'close' }));
+    assert.deepEqual(last(), [{ name: 'setClosureAndLinearSpeed', parameters: [100, 'lowspeed'] }]);
+    // The other covers are not concerned.
+    ok(await setValue(fake, device(SCREEN), 'state', 1));
+    assert.notEqual(last()[0].name, 'setClosureAndLinearSpeed');
+  } finally {
+    await first.stop();
+  }
+  // Restarted: still on.
+  const second = await setup({ storage });
+  try {
+    const { fake, app, server } = second;
+    await settle(app);
+    await app.flushStates();
+    assert.equal(second.fake.lastState(`${device(LIVING)}:discreet`), 1);
+    ok(await setValue(fake, device(LIVING), 'state', -1));
+    assert.deepEqual(executions(server).at(-1).actions[0].commands, [
+      { name: 'setClosureAndLinearSpeed', parameters: [100, 'lowspeed'] },
+    ]);
+    ok(await setValue(fake, device(LIVING), 'discreet', 0));
+    assert.equal(storage.files['discreet.json'], undefined);
+    ok(await setValue(fake, device(LIVING), 'state', -1));
+    assert.deepEqual(executions(server).at(-1).actions[0].commands, [
+      { name: 'close', parameters: [] },
+    ]);
+  } finally {
+    await second.stop();
+  }
+});
+
+test('cover widget: discreet line, and slow buttons when the setting is on', async () => {
+  const { fake, server, stop } = await setup();
+  try {
+    const content = async (settings) =>
+      widget(await fake.widgetGet('cover', { settings: { device: device(LIVING), ...settings } }));
+    const line = (item) =>
+      item.components
+        .find((component) => component.type === 'status')
+        .items.find((row) => row.label.fr === 'Mode discret');
+    const buttons = (item) => item.components.filter((component) => component.type === 'button');
+    const plain = await content({});
+    assert.equal(line(plain).value.fr, 'Désactivé');
+    assert.deepEqual(
+      buttons(plain).map((button) => button.action?.key ?? button.value),
+      [1, 0, 'my', -1],
+    );
+    const quiet = await content({ discreet: true });
+    assert.equal(line(quiet).value.fr, 'Activé');
+    assert.deepEqual(
+      buttons(quiet).map((button) => button.action?.key ?? button.value),
+      ['open', 0, 'my', 'close'],
+    );
+    for (const language of ['en', 'fr', 'de', 'es']) {
+      const { content: raw } = ok(
+        await fake.widgetGet('cover', {
+          settings: { device: device(LIVING), discreet: true },
+          language,
+        }),
+      );
+      assert.deepEqual(validateWidgetContent(raw), [], language);
+    }
+    const toast = message(
+      await fake.widgetAction(
+        'cover',
+        'close',
+        { device: device(LIVING) },
+        { settings: { device: device(LIVING), discreet: true } },
+      ),
+    );
+    assert.match(toast.fr, /Volet séjour se ferme en mode discret/);
+    assert.deepEqual(executions(server).at(-1).actions[0].commands, [
+      { name: 'setClosureAndLinearSpeed', parameters: [100, 'lowspeed'] },
+    ]);
+    // The switch of the device shows in every widget of the cover.
+    ok(await setValue(fake, device(LIVING), 'discreet', 1));
+    assert.equal(line(await content({})).value.fr, 'Activé');
+    // No low speed: no line, the setting changes nothing.
+    const solar = widget(
+      await fake.widgetGet('cover', { settings: { device: device(VELUX), discreet: true } }),
+    );
+    assert.equal(line(solar), undefined);
+    assert.equal(
+      buttons(solar).some((button) => button.action),
+      false,
+    );
   } finally {
     await stop();
   }

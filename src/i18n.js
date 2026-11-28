@@ -22,6 +22,12 @@ const MESSAGES = {
   feature_tilt: { en: 'Slats', fr: 'Lames', de: 'Lamellen', es: 'Lamas' },
   feature_light: { en: 'Light', fr: 'Lumière', de: 'Licht', es: 'Luz' },
   feature_brightness: { en: 'Brightness', fr: 'Intensité', de: 'Helligkeit', es: 'Brillo' },
+  feature_discreet: {
+    en: 'Discreet mode',
+    fr: 'Mode discret',
+    de: 'Leisemodus',
+    es: 'Modo discreto',
+  },
   feature_switch: { en: 'On / off', fr: 'Marche / arrêt', de: 'Ein / aus', es: 'Encendido' },
   feature_temperature: {
     en: 'Temperature',
@@ -333,6 +339,26 @@ const MESSAGES = {
   widgetToggle: { en: 'Open / close', fr: 'Ouvrir / fermer', de: 'Auf / zu', es: 'Abrir / cerrar' },
   widgetOpenButton: { en: 'Open', fr: 'Ouvrir', de: 'Öffnen', es: 'Abrir' },
   widgetStop: { en: 'Stop', fr: 'Stop', de: 'Stopp', es: 'Parar' },
+  widgetDiscreet: {
+    en: 'Discreet mode',
+    fr: 'Mode discret',
+    de: 'Leisemodus',
+    es: 'Modo discreto',
+  },
+  widgetDiscreetOn: { en: 'On', fr: 'Activé', de: 'Ein', es: 'Activado' },
+  widgetDiscreetOff: { en: 'Off', fr: 'Désactivé', de: 'Aus', es: 'Desactivado' },
+  widgetOpening: {
+    en: '{name} opens quietly.',
+    fr: '{name} s’ouvre en mode discret.',
+    de: '{name} öffnet leise.',
+    es: '{name} se abre en modo discreto.',
+  },
+  widgetClosing: {
+    en: '{name} closes quietly.',
+    fr: '{name} se ferme en mode discret.',
+    de: '{name} schließt leise.',
+    es: '{name} se cierra en modo discreto.',
+  },
   widgetMyButton: { en: 'My', fr: 'My', de: 'My', es: 'My' },
   widgetClose: { en: 'Close', fr: 'Fermer', de: 'Schließen', es: 'Cerrar' },
   widgetDone: {

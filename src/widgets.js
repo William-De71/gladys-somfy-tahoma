@@ -27,7 +27,13 @@
 import { t, truncate } from './i18n.js';
 
 export const WIDGETS = { COVER: 'cover', OVERVIEW: 'overview', SCENARIOS: 'scenarios' };
-export const WIDGET_ACTIONS = { MY: 'my', REFRESH: 'refresh', RUN: 'run' };
+export const WIDGET_ACTIONS = {
+  MY: 'my',
+  OPEN: 'open',
+  CLOSE: 'close',
+  REFRESH: 'refresh',
+  RUN: 'run',
+};
 export const TTL_SECONDS = 3600;
 export const OVERVIEW_TTL_SECONDS = 3600;
 export const SCENARIOS_TTL_SECONDS = 600;
@@ -49,6 +55,10 @@ const MAX_BUTTONS = 4;
  * @property {number|null} myPosition - "My" position, how open (null: unknown).
  * @property {boolean} hasStop - A stop command exists.
  * @property {boolean} hasMy - A "My" command exists.
+ * @property {boolean} hasDiscreet - The motor offers low speed ("Discreet").
+ * @property {boolean} discreet - Commands go at low speed (switch or setting).
+ * @property {boolean} discreetButtons - The open and close buttons of this
+ *   widget go at low speed (its setting).
  * @property {number|null} battery - Battery, percent (null: none, or unknown).
  * @property {boolean} batteryLow - The battery is low.
  * @property {object} features - `{ state, position }` feature external ids.
@@ -118,6 +128,13 @@ export function buildCoverWidget(view) {
   if (view.reachable && view.hasMy && Number.isFinite(view.myPosition)) {
     items.push({ label: t('widgetMy'), value: percent(view.myPosition), color: 'info' });
   }
+  if (view.hasDiscreet) {
+    items.push({
+      label: t('widgetDiscreet'),
+      value: t(view.discreet ? 'widgetDiscreetOn' : 'widgetDiscreetOff'),
+      color: view.discreet ? 'info' : 'neutral',
+    });
+  }
   // The last known level, even when the cover does not answer: an empty
   // battery is a likely reason.
   if (Number.isFinite(view.battery)) {
@@ -144,13 +161,17 @@ export function buildCoverWidget(view) {
     });
     return { version: 1, ttl_seconds: TTL_SECONDS, components };
   }
+  // Discreet buttons go through an action: the feature would follow the
+  // switch of the device, not the setting of this widget.
+  const slow = (key) => ({ action: { key, params: { device: view.deviceId } } });
   components.push({
     type: 'button',
     label: t('widgetOpenButton'),
     icon: 'arrow-up',
     style: 'secondary',
-    device_feature: features.state,
-    value: 1,
+    ...(view.discreetButtons
+      ? slow(WIDGET_ACTIONS.OPEN)
+      : { device_feature: features.state, value: 1 }),
   });
   if (view.hasStop) {
     components.push({
@@ -176,8 +197,9 @@ export function buildCoverWidget(view) {
     label: t('widgetClose'),
     icon: 'arrow-down',
     style: 'secondary',
-    device_feature: features.state,
-    value: -1,
+    ...(view.discreetButtons
+      ? slow(WIDGET_ACTIONS.CLOSE)
+      : { device_feature: features.state, value: -1 }),
   });
   return { version: 1, ttl_seconds: TTL_SECONDS, components };
 }

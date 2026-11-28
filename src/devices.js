@@ -48,6 +48,7 @@ export const FEATURE_KEYS = {
   LIGHT: 'light',
   BRIGHTNESS: 'brightness',
   SWITCH: 'switch',
+  DISCREET: 'discreet',
 };
 
 export const COVER = { OPEN: 1, STOP: 0, CLOSE: -1 };
@@ -241,6 +242,21 @@ const coverFeatures = (cover, language) => {
       }),
     );
   }
+  if (cover.discreet) {
+    // Not a state of the motor: a switch kept by the integration, like the
+    // "Discreet" switch of the TaHoma app.
+    list.push(
+      feature(FEATURE_KEYS.DISCREET, language, {
+        category: CATEGORIES.SWITCH,
+        type: TYPES.SWITCH.BINARY,
+        min: 0,
+        max: 1,
+        read_only: false,
+        has_feedback: true,
+        keep_history: false,
+      }),
+    );
+  }
   return list;
 };
 
@@ -351,9 +367,10 @@ const onOff = (device) => {
 /**
  * @description The current values of a device, by feature key.
  * @param {object} device - Normalized TaHoma device.
+ * @param {{ discreet?: boolean }} [options] - The discreet switch of the cover.
  * @returns {Array<[string, number]>} `[[key, value]]`, unknown values left out.
  */
-export function deviceValues(device) {
+export function deviceValues(device, { discreet = false } = {}) {
   const values = [];
   const add = (key, value) => {
     if (value !== null && value !== undefined && Number.isFinite(value)) {
@@ -370,6 +387,9 @@ export function deviceValues(device) {
     }
     add(FEATURE_KEYS.POSITION, opennessOf(device, cover.position));
     add(FEATURE_KEYS.TILT, opennessOf(device, cover.tilt));
+    if (cover.discreet) {
+      add(FEATURE_KEYS.DISCREET, discreet ? 1 : 0);
+    }
   } else if (lightOf(device)) {
     add(FEATURE_KEYS.LIGHT, onOff(device));
     if (lightOf(device).dimmable) {
@@ -406,18 +426,21 @@ const command = (name, parameters = []) => ({ name, parameters });
  * @param {object} device - Normalized TaHoma device.
  * @param {string} key - Feature key.
  * @param {number} value - Gladys value.
+ * @param {{ discreet?: boolean }} [options] - Open, close and positions at low
+ *   speed, when the motor offers it.
  * @returns {object[]} `[{ name, parameters }]`, empty when nothing is to send.
  * @throws {RangeError} When the value is out of range.
  */
-export function commandsFor(device, key, value) {
+export function commandsFor(device, key, value, { discreet = false } = {}) {
   const cover = coverOf(device);
+  const slow = discreet && Boolean(cover?.discreet);
   if (cover && key === FEATURE_KEYS.STATE) {
     const number = Number(value);
     if (number === COVER.OPEN) {
-      return [command(cover.open)];
+      return [slow ? discreetCommand(cover, 100) : command(cover.open)];
     }
     if (number === COVER.CLOSE) {
-      return [command(cover.close)];
+      return [slow ? discreetCommand(cover, 0) : command(cover.close)];
     }
     if (number === COVER.STOP) {
       if (cover.stop) {
@@ -431,6 +454,9 @@ export function commandsFor(device, key, value) {
   }
   if (cover && key === FEATURE_KEYS.POSITION && cover.position) {
     const open = clampPercent(value);
+    if (slow) {
+      return [discreetCommand(cover, open)];
+    }
     return [command(cover.position.command, [cover.position.inverted ? 100 - open : open])];
   }
   if (cover && key === FEATURE_KEYS.TILT && cover.tilt) {

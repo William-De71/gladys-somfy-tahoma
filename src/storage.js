@@ -4,6 +4,7 @@
 //   box.json        the box: PIN, last local address
 //   scenarios.json  the TaHoma scenarios read from the cloud (replayed locally)
 //   local-token.json the local API token created by the integration
+//   discreet.json   the covers whose discreet switch is on (device external ids)
 //
 // Written to a temporary file then renamed (a crash never leaves half a
 // file), readable by the container user only.

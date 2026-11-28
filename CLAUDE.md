@@ -58,7 +58,8 @@ src/states.js                state publication: created devices only, coalesced,
 src/scenes.js                scene trigger / action keys, data, failures of an execution
 src/widgets.js               the `cover`, `overview` and `scenarios` widgets (pure)
 src/i18n.js                  runtime texts in en / fr / de / es
-src/storage.js               JSON files in /data (box.json, scenarios.json, local-token.json)
+src/storage.js               JSON files in /data (box.json, scenarios.json, local-token.json,
+                             discreet.json)
 src/config.js                config_schema -> normalized configuration, what changed
 src/overkiz/clients.js       cloud client (tokens) and local client (TLS), shared enduser calls
 src/overkiz/http.js          node:https requests, Overkiz error kinds (pyoverkiz mapping)
@@ -78,7 +79,8 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
   the same through both channels;
   `…:<feature key>` (`state`, `position`, `tilt`, `light`, `brightness`,
   `switch`, `temperature`, `luminance`, `humidity`, `contact`, `motion`,
-  `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy`).
+  `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy`,
+  `discreet`).
   Config, action, field, widget, trigger, variable, output keys and select
   values too.
   `test/structure.test.js` pins them in `test/fixtures/discovery.baseline.json`:

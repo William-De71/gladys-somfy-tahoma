@@ -123,7 +123,15 @@ Befehle und Zustände über Somfy.
 
 - **TaHoma-Behang**: ein Behang, wie weit geöffnet, sein Zustand, Lamellen,
   „My“-Position und Batterie (Solarbehänge), mit den Tasten öffnen, stopp,
-  „My“ und schließen.
+  „My“ und schließen. Für einen Motor mit Leisemodus: eine Zeile
+  „Leisemodus“ und die Einstellung **Leise Tasten**, mit der dieses Widget
+  langsam öffnet und schließt.
+- **Leisemodus jedes Behangs**: ein Behang, dessen Motor langsam fahren kann,
+  bekommt einen Schalter „Leisemodus“ (bei bereits erstellten Behängen mit
+  **Aktualisieren** im Tab Erkennung hinzufügen). Solange er an ist, fahren
+  alle Befehle von Gladys an diesen Behang (öffnen, schließen, Position,
+  Tasten, Szenen) langsam. Abends in einer Szene einschalten, morgens
+  ausschalten; er bleibt nach einem Neustart erhalten.
 - **TaHoma-Box**: die Behänge auf einen Blick, der genutzte Weg, die
   Firmware, stumme Geräte und eine Taste, um die Zustände neu zu lesen.
   Gladys zeigt höchstens acht Karten: darüber hinaus werden sieben Behänge

@@ -197,6 +197,14 @@
           "unit": "percent",
           "min": 0,
           "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-12184029:discreet",
+          "category": "switch",
+          "type": "binary",
+          "unit": null,
+          "min": 0,
+          "max": 1
         }
       ]
     },
@@ -346,6 +354,10 @@
           "key": "device",
           "type": "select",
           "source": "devices"
+        },
+        {
+          "key": "discreet",
+          "type": "boolean"
         }
       ]
     },

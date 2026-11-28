@@ -121,7 +121,16 @@ passent par Somfy.
 
 - **Volet TaHoma** : un volet, son ouverture, son état, ses lames, sa
   position « My » et sa batterie (volets solaires), avec les boutons ouvrir,
-  stop, « My » et fermer.
+  stop, « My » et fermer. Pour un moteur qui a le mode discret : une ligne
+  « Mode discret », et le réglage **Boutons discrets** qui fait ouvrir et
+  fermer ce widget à vitesse lente.
+- **Mode discret de chaque volet** : un volet dont le moteur a la vitesse
+  lente reçoit un interrupteur « Mode discret » (à ajouter aux volets déjà
+  créés avec **Mettre à jour** dans l’onglet Découverte). Tant qu’il est
+  allumé, toutes les commandes de Gladys vers ce volet (ouvrir, fermer,
+  position, boutons, scènes) partent à vitesse lente. On peut l’allumer le
+  soir et l’éteindre le matin dans une scène ; il est gardé après un
+  redémarrage.
 - **Box TaHoma** : les volets d’un coup d’œil, le canal utilisé, le
   micrologiciel, les appareils muets, et un bouton pour relire les états.
   Gladys affiche huit cartes au plus : au-delà, sept volets sont montrés (ceux

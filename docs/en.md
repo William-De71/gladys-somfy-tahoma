@@ -115,7 +115,15 @@ go through Somfy.
 
 - **TaHoma cover**: one cover, how open it is, its state, slats, “My”
   position and battery (solar covers), with the open, stop, “My” and close
-  buttons.
+  buttons. For a motor offering the discreet mode: a “Discreet mode” line, and
+  the **Discreet buttons** setting making this widget open and close at low
+  speed.
+- **Discreet mode of each cover**: a cover whose motor offers low speed gets a
+  “Discreet mode” switch (add it to the covers already created with
+  **Update** in the Discover tab). While it is on, every command Gladys sends
+  to this cover (open, close, position, buttons, scenes) goes at low speed.
+  Turn it on in the evening and off in the morning from a scene; it is kept
+  across restarts.
 - **TaHoma box**: the covers at a glance, the channel in use, the firmware,
   the devices not answering, and a button to read the states again. Gladys
   shows eight cards at most: past that, seven covers are shown (the moving

@@ -60,6 +60,9 @@ const EXECUTION_LABEL = 'Gladys Assistant';
 const MAX_MESSAGE = 1800;
 const MAX_TRACKED = 200;
 
+// A boolean field or setting may come as a string from the Gladys UI.
+const yes = (value) => value === true || value === 'true' || value === 1 || value === '1';
+
 /**
  * @description The reason of a channel failure, in words.
  * @param {object|null} error - OverkizError.
@@ -125,6 +128,7 @@ export function createApp(
   const urlsById = new Map(); // device external id -> deviceURL
   const transports = new Map(); // device external id -> published key
   const widgetRefresh = new Map();
+  const discreetIds = new Set(); // device external ids whose discreet switch is on
   const fromScenes = new Set(); // execution ids started by scene actions
   const labels = new Map(); // execution id -> label
 
@@ -164,6 +168,10 @@ export function createApp(
   const idsOf = (device) => gladys.externalIds(DEVICE_TYPE, platformIdOf(device.url));
   const deviceIdOf = (device) => idsOf(device).device;
   const nameOf = (device) => gladysNames.get(deviceIdOf(device)) || device.label;
+
+  /** The discreet switch of a cover is on (and the motor offers low speed). */
+  const isDiscreet = (device) =>
+    Boolean(coverOf(device)?.discreet) && discreetIds.has(deviceIdOf(device));
 
   const indexDevices = () => {
     for (const device of view.devices.values()) {
@@ -348,7 +356,7 @@ export function createApp(
 
   const pushDevice = (device) => {
     const ids = idsOf(device);
-    for (const [key, value] of deviceValues(device)) {
+    for (const [key, value] of deviceValues(device, { discreet: isDiscreet(device) })) {
       states.push(ids.feature(key), value);
     }
   };
@@ -449,12 +457,36 @@ export function createApp(
     }
   };
 
+  /** Turn the discreet switch of a cover on or off: kept in /data. */
+  const setDiscreet = async (device, on) => {
+    if (!coverOf(device)?.discreet) {
+      throw userError('errorNoDiscreet', { name: nameOf(device) });
+    }
+    const id = deviceIdOf(device);
+    if (on === discreetIds.has(id)) {
+      pushDevice(device);
+      return;
+    }
+    if (on) {
+      discreetIds.add(id);
+    } else {
+      discreetIds.delete(id);
+    }
+    await storage.write('discreet.json', discreetIds.size > 0 ? [...discreetIds] : null);
+    pushDevice(device);
+    refreshWidgets([WIDGETS.COVER]);
+  };
+
   gladys.onSetValue(async (gladysDevice, feature, value) => {
     const device = deviceOfId(gladysDevice.external_id);
     const key = String(feature.external_id).split(':').pop();
+    if (key === FEATURE_KEYS.DISCREET) {
+      await setDiscreet(device, Number(value) > 0);
+      return;
+    }
     let commands;
     try {
-      commands = commandsFor(device, key, value);
+      commands = commandsFor(device, key, value, { discreet: isDiscreet(device) });
     } catch (error) {
       if (error instanceof RangeError) {
         throw userError('errorValue', { value: truncate(error.message, 60) });
@@ -515,6 +547,12 @@ export function createApp(
       transports.delete(device.external_id);
       gladysNames.delete(device.external_id);
       states.forget(device.external_id);
+      if (discreetIds.delete(device.external_id)) {
+        await safely(
+          () => storage.write('discreet.json', discreetIds.size > 0 ? [...discreetIds] : null),
+          'discreet save',
+        );
+      }
     }
     refreshWidgets();
   });
@@ -628,16 +666,14 @@ export function createApp(
     };
   });
 
-  // A boolean field may come as a string from the scene editor.
-  const yes = (value) => value === true || value === 'true' || value === 1 || value === '1';
-
   gladys.onSceneAction(SCENE_ACTIONS.SEND_COMMAND, async (fields = {}) => {
     const device = deviceOfId(fields.device);
     const name = String(fields.command ?? '');
-    const discreet = yes(fields.discreet) && (name === 'open' || name === 'close');
+    const asked = yes(fields.discreet) && (name === 'open' || name === 'close');
+    const discreet = asked || isDiscreet(device);
     const commands = namedCommand(device, name, { discreet });
     if (!commands) {
-      if (discreet && namedCommand(device, name)) {
+      if (asked && namedCommand(device, name)) {
         throw userError('errorNoDiscreet', { name: nameOf(device) });
       }
       throw userError('errorCommand', { name: nameOf(device), command: truncate(name, 30) });
@@ -649,7 +685,8 @@ export function createApp(
 
   gladys.onSceneAction(SCENE_ACTIONS.SET_POSITION, async (fields = {}) => {
     const device = deviceOfId(fields.device);
-    const discreet = yes(fields.discreet);
+    const asked = yes(fields.discreet);
+    const discreet = asked || isDiscreet(device);
     let commands;
     try {
       commands = positionCommands(device, fields.position, { discreet });
@@ -660,7 +697,7 @@ export function createApp(
       throw error;
     }
     if (!commands) {
-      throw userError(discreet ? 'errorNoDiscreet' : 'errorNoPosition', { name: nameOf(device) });
+      throw userError(asked ? 'errorNoDiscreet' : 'errorNoPosition', { name: nameOf(device) });
     }
     const execId = await send(device, commands);
     remember(fromScenes, execId);
@@ -689,7 +726,7 @@ export function createApp(
   // --- Widgets ------------------------------------------------------------------------------
 
   /** Snapshot of a cover for the widgets. */
-  const coverView = (device) => {
+  const coverView = (device, settings = {}) => {
     const cover = coverOf(device);
     const ids = idsOf(device);
     const memorized = device.states.get(STATES.MEMORIZED_1);
@@ -712,6 +749,11 @@ export function createApp(
           : null,
       hasStop: Boolean(cover.stop || cover.my),
       hasMy: Boolean(cover.my),
+      hasDiscreet: Boolean(cover.discreet),
+      // The widget setting makes its own buttons slow; the switch of the
+      // device makes every command slow.
+      discreetButtons: Boolean(cover.discreet) && yes(settings?.discreet),
+      discreet: isDiscreet(device) || (Boolean(cover.discreet) && yes(settings?.discreet)),
       battery: values.battery ?? null,
       batteryLow: values.battery_low === 1 || (values.battery ?? 100) <= 15,
       features: {
@@ -729,12 +771,12 @@ export function createApp(
   gladys.onWidgetGet(WIDGETS.COVER, async ({ settings } = {}) => {
     const url = urlsById.get(settings?.device);
     const device = url ? view.devices.get(url) : null;
-    return buildCoverWidget(device && coverOf(device) ? coverView(device) : null);
+    return buildCoverWidget(device && coverOf(device) ? coverView(device, settings) : null);
   });
 
   gladys.onWidgetGet(WIDGETS.OVERVIEW, async ({ settings } = {}) =>
     buildOverviewWidget({
-      covers: createdCovers().map(coverView),
+      covers: createdCovers().map((device) => coverView(device)),
       names: settings?.names,
       box: {
         pin: view.pin,
@@ -768,16 +810,28 @@ export function createApp(
   };
 
   gladys.onWidgetAction(WIDGETS.COVER, async (actionKey, params = {}, { settings } = {}) => {
-    if (actionKey !== WIDGET_ACTIONS.MY) {
+    const slow = actionKey === WIDGET_ACTIONS.OPEN || actionKey === WIDGET_ACTIONS.CLOSE;
+    if (actionKey !== WIDGET_ACTIONS.MY && !slow) {
       return undefined;
     }
     try {
       const device = deviceOfId(settings?.device ?? params.device);
-      const commands = namedCommand(device, 'my');
+      const commands = namedCommand(device, actionKey, { discreet: slow });
       if (!commands) {
-        throw userError('errorCommand', { name: nameOf(device), command: 'my' });
+        throw userError(slow ? 'errorNoDiscreet' : 'errorCommand', {
+          name: nameOf(device),
+          command: actionKey,
+        });
       }
       await send(device, commands);
+      if (slow) {
+        return truncateAll(
+          t(actionKey === WIDGET_ACTIONS.OPEN ? 'widgetOpening' : 'widgetClosing', {
+            name: nameOf(device),
+          }),
+          200,
+        );
+      }
       return truncateAll(t('widgetDone', { name: nameOf(device) }), 200);
     } catch (error) {
       return toast(error);
@@ -824,6 +878,9 @@ export function createApp(
       config = normalizeConfig(gladys.config ?? {});
       created.clear();
       (gladys.devices ?? []).forEach(track);
+      discreetIds.clear();
+      const saved = await storage.read('discreet.json');
+      (Array.isArray(saved) ? saved : []).forEach((id) => discreetIds.add(String(id)));
       await box.start(config);
       publishStatus();
     },

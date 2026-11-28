@@ -305,10 +305,10 @@
         "es": "Persiana TaHoma"
       },
       "description": {
-        "en": "One cover: how open, its state, slats, “My” position, and its buttons.",
-        "fr": "Un volet : ouverture, état, lames, position « My » et ses boutons.",
-        "de": "Ein Behang: Öffnung, Zustand, Lamellen, „My“-Position und Tasten.",
-        "es": "Una persiana: apertura, estado, lamas, posición «My» y sus botones."
+        "en": "One cover: how open, its state, slats, “My” position, discreet mode, and its buttons.",
+        "fr": "Un volet : ouverture, état, lames, position « My », mode discret et ses boutons.",
+        "de": "Ein Behang: Öffnung, Zustand, Lamellen, „My“-Position, Leisemodus und Tasten.",
+        "es": "Una persiana: apertura, estado, lamas, posición «My», modo discreto y sus botones."
       },
       "settings": [
         {
@@ -321,6 +321,24 @@
             "fr": "Volet",
             "de": "Behang",
             "es": "Persiana"
+          }
+        },
+        {
+          "key": "discreet",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "label": {
+            "en": "Discreet buttons (low speed)",
+            "fr": "Boutons discrets (vitesse lente)",
+            "de": "Leise Tasten (langsam)",
+            "es": "Botones discretos (velocidad lenta)"
+          },
+          "description": {
+            "en": "The Open and Close buttons of this widget move the cover at low speed, like the “Discreet” mode of the TaHoma app. Only for the motors offering it.",
+            "fr": "Les boutons Ouvrir et Fermer de ce widget déplacent le volet à vitesse lente, comme le mode « Discret » de l’application TaHoma. Seulement pour les moteurs qui l’ont.",
+            "de": "Die Tasten Öffnen und Schließen dieses Widgets fahren den Behang langsam, wie der „Leise“-Modus der TaHoma-App. Nur für Motoren, die ihn haben.",
+            "es": "Los botones Abrir y Cerrar de este widget mueven la persiana a velocidad lenta, como el modo «Discreto» de la aplicación TaHoma. Solo para los motores que lo tienen."
           }
         }
       ]
