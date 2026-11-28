@@ -142,6 +142,12 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
 - **Ejecutar un escenario TaHoma**, por su nombre. En modo local, sus órdenes
   se repiten en la red local.
 - **Enviar una orden TaHoma**: «My», abrir, cerrar, parar, identificar.
+  Opción «Discreto» para abrir y cerrar a velocidad lenta, como el
+  interruptor de la aplicación TaHoma.
+- **Llevar una persiana TaHoma a una posición**: apertura en %, con la
+  opción «Discreto» (velocidad lenta). Solo para los motores que tienen este
+  modo en la aplicación TaHoma; si no, Gladys responde que la persiana no
+  tiene modo discreto.
 - **Definir la posición «My» de una persiana TaHoma**: guarda la posición
   favorita en el motor (apertura en %, o vacío para la posición actual), como
   la aplicación TaHoma. Solo para los motores io que lo permiten: las

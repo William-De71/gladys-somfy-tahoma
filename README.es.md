@@ -19,7 +19,7 @@ Su caja Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) en Gladys Assistant: per
 - **Persianas** (estado, posición, lamas, «My»), **luces** (encendido / apagado, intensidad), **enchufes**, **sensores** (temperatura, luminosidad, humedad, apertura, movimiento, humo, fuga de agua, batería, CO2, potencia, índice de energía).
 - **Estados enviados por la caja**: el receptor de eventos de la caja, consultado cada 2 s en la red local, cada 30 s en la nube (2 s durante un minuto tras una orden); Gladys no consulta nada en bucle.
 - **Tres widgets**: una persiana con sus botones y su posición «My», la caja y sus persianas de un vistazo, los escenarios TaHoma con botones para ejecutarlos.
-- **Tres disparadores de escena** (una orden ha fallado, un dispositivo deja de responder o vuelve a hacerlo, la caja se pierde o vuelve) y **tres acciones de escena** (ejecutar un escenario TaHoma, repetido en local en modo local; enviar una orden como «My»; definir la posición «My»).
+- **Tres disparadores de escena** (una orden ha fallado, un dispositivo deja de responder o vuelve a hacerlo, la caja se pierde o vuelve) y **cuatro acciones de escena** (ejecutar un escenario TaHoma, repetido en local en modo local; enviar una orden como «My»; definir la posición «My»; mover una persiana en modo discreto).
 - Inglés, francés, alemán y español.
 
 La tienda ya ofrece una integración **Overkiz** ([cicoub13/gladys-overkiz](https://github.com/cicoub13/gladys-overkiz)), solo en la nube, que gestiona también las cuentas Atlantic Cozytouch, Flexom, Rexel e Hitachi. Esta está dedicada a las cajas Somfy y añade el modo local.
@@ -124,7 +124,8 @@ Disparadores:
 Acciones:
 
 - `run_scenario` — **Ejecutar un escenario TaHoma** por su nombre (o su identificador). En la nube: `exec/<id>`; en la API local: sus acciones repetidas con `exec/apply`. Salidas: `exec_id`, `scenario`, `transport`.
-- `send_command` — **Enviar una orden TaHoma** a un dispositivo: `open`, `close`, `stop`, `my`, `identify`. Salidas: `exec_id`, `transport`.
+- `send_command` — **Enviar una orden TaHoma** a un dispositivo: `open`, `close`, `stop`, `my`, `identify`; campo `discreet` (velocidad lenta, solo abrir y cerrar). Salidas: `exec_id`, `transport`.
+- `set_position` — **Llevar una persiana TaHoma a una posición**: campos `position` (apertura, 0-100) y `discreet` (velocidad lenta, `setClosureAndLinearSpeed`, motores con el modo «Discreto» de la aplicación TaHoma). Salidas: `exec_id`, `transport`.
 - `set_my_position` — **Definir la posición «My» de una persiana TaHoma** (motores io que aceptan `setMemorized1Position`, nunca Velux): campo `position` (apertura, 0-100, vacío: la posición actual). Salidas: `exec_id`, `position`, `transport`.
 
 Ejemplos:
@@ -200,7 +201,7 @@ GLADYS_HOST_API_URL=http://localhost:1443 \
 
 ## Pruebas
 
-`npm test` ejecuta toda la integración contra el Gladys simulado del SDK, una nube de Somfy simulada (token, API de la nube) y una caja TaHoma simulada (HTTPS con una autoridad de prueba), que responden con las instalaciones, escenarios y mensajes de error registrados por pyoverkiz. Cubierto: el descubrimiento desde una instalación real (17 dispositivos), estados en cadenas o números, las posiciones y sus valores reservados, cada orden, el canal local encontrado por mDNS o escrito, el respaldo en la nube (token rechazado, certificado falso, certificado de otra caja) y la vuelta al local, la preferencia por la nube, una caja perdida, un receptor caducado, el modo local activado desde la cuenta, los escenarios en ambos canales, los tres disparadores, las tres acciones, los tres widgets validados con `validateWidgetContent`, los reinicios. Los identificadores se comparan con una referencia (son permanentes), el manifiesto con el código, así como las traducciones y el script de publicación. La CI también construye la imagen y la arranca como Gladys (solo lectura, 256 MB, sin red).
+`npm test` ejecuta toda la integración contra el Gladys simulado del SDK, una nube de Somfy simulada (token, API de la nube) y una caja TaHoma simulada (HTTPS con una autoridad de prueba), que responden con las instalaciones, escenarios y mensajes de error registrados por pyoverkiz. Cubierto: el descubrimiento desde una instalación real (17 dispositivos), estados en cadenas o números, las posiciones y sus valores reservados, cada orden, el canal local encontrado por mDNS o escrito, el respaldo en la nube (token rechazado, certificado falso, certificado de otra caja) y la vuelta al local, la preferencia por la nube, una caja perdida, un receptor caducado, el modo local activado desde la cuenta, los escenarios en ambos canales, los tres disparadores, las cuatro acciones, los tres widgets validados con `validateWidgetContent`, los reinicios. Los identificadores se comparan con una referencia (son permanentes), el manifiesto con el código, así como las traducciones y el script de publicación. La CI también construye la imagen y la arranca como Gladys (solo lectura, 256 MB, sin red).
 
 ## Proceso de publicación
 

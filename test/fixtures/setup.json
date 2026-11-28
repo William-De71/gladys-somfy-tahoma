@@ -2693,6 +2693,10 @@
             "nparams": 1
           },
           {
+            "commandName": "setClosureAndLinearSpeed",
+            "nparams": 2
+          },
+          {
             "commandName": "setDeployment",
             "nparams": 1
           },

@@ -225,8 +225,8 @@ const DIRECTION_PAIRS = [
  * @description How a cover is driven, from its commands and states
  * (the same choices as the Home Assistant overkiz integration).
  * @param {object} device - Normalized device.
- * @returns {object|null} `{ curtain, open, close, stop, my, memorize, toggle,
- *   position, tilt, feedback }`, null when the device is not a cover.
+ * @returns {object|null} `{ curtain, open, close, stop, my, memorize, discreet,
+ *   toggle, position, tilt, feedback }`, null when the device is not a cover.
  */
 export function coverOf(device) {
   if (!COVER_CLASSES.has(device.uiClass) && !COVER_WIDGETS.has(device.widget)) {
@@ -268,6 +268,9 @@ export function coverOf(device) {
       position && myCommandOf(device) && hasCommand(device, 'setMemorized1Position')
         ? 'setMemorized1Position'
         : null,
+    // The "Discreet" switch of the TaHoma app: a closure at low speed (HA:
+    // CoverSpeed.SLOW), always a closure whatever the position state.
+    discreet: hasCommand(device, 'setClosureAndLinearSpeed') ? 'setClosureAndLinearSpeed' : null,
     toggle,
     position,
     tilt,

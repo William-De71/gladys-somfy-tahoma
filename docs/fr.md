@@ -146,6 +146,12 @@ passent par Somfy.
 - **Lancer un scénario TaHoma**, par son nom. En mode local, ses commandes
   sont rejouées sur le réseau local.
 - **Envoyer une commande TaHoma** : « My », ouvrir, fermer, stop, identifier.
+  Option « Discret » pour ouvrir et fermer à vitesse lente, comme
+  l’interrupteur de l’application TaHoma.
+- **Mettre un volet TaHoma à une position** : une ouverture en %, avec
+  l’option « Discret » (vitesse lente). Seulement pour les moteurs qui ont ce
+  mode dans l’application TaHoma ; sinon, Gladys répond que le volet n’a pas
+  de mode discret.
 - **Définir la position « My » d’un volet TaHoma** : enregistre la position
   favorite dans le moteur (une ouverture en %, ou vide pour la position
   actuelle), comme l’application TaHoma. Seulement pour les moteurs io qui le

@@ -19,7 +19,7 @@ Your Somfy TaHoma box (TaHoma, TaHoma Switch, Connexoon) in Gladys Assistant: ro
 - **Covers** (state, position, slats, "My"), **lights** (on / off, intensity), **plugs**, **sensors** (temperature, light, humidity, opening, motion, smoke, water leak, battery, CO2, power, energy index).
 - **Pushed states**: the event listener of the box, fetched every 2 s on the local network, every 30 s on the cloud (2 s for a minute after a command); nothing is polled by Gladys.
 - **Three dashboard widgets**: one cover with its buttons and "My" position, the box and its covers at a glance, the TaHoma scenarios with run buttons.
-- **Three scene triggers** (a command failed, a device stops or resumes answering, the box is lost or back) and **three scene actions** (run a TaHoma scenario, replayed locally in local mode; send a command such as "My"; set the "My" position).
+- **Three scene triggers** (a command failed, a device stops or resumes answering, the box is lost or back) and **four scene actions** (run a TaHoma scenario, replayed locally in local mode; send a command such as "My"; set the "My" position; move a cover in discreet mode).
 - English, French, German and Spanish.
 
 The store already has an **Overkiz** integration ([cicoub13/gladys-overkiz](https://github.com/cicoub13/gladys-overkiz)), cloud only, which also handles Atlantic Cozytouch, Flexom, Rexel and Hitachi accounts. This one is dedicated to the Somfy boxes and adds the local mode.
@@ -124,7 +124,8 @@ Triggers:
 Actions:
 
 - `run_scenario` — **Run a TaHoma scenario** by its name (or its id). On the cloud: `exec/<id>`; on the local API: its actions replayed with `exec/apply`. Outputs: `exec_id`, `scenario`, `transport`.
-- `send_command` — **Send a TaHoma command** to a device: `open`, `close`, `stop`, `my`, `identify`. Outputs: `exec_id`, `transport`.
+- `send_command` — **Send a TaHoma command** to a device: `open`, `close`, `stop`, `my`, `identify`; field `discreet` (low speed, open and close only). Outputs: `exec_id`, `transport`.
+- `set_position` — **Move a TaHoma cover to a position**: fields `position` (how open, 0-100) and `discreet` (low speed, `setClosureAndLinearSpeed`, motors offering the “Discreet” mode of the TaHoma app). Outputs: `exec_id`, `transport`.
 - `set_my_position` — **Set the “My” position of a TaHoma cover** (io motors taking `setMemorized1Position`, never Velux): field `position` (how open, 0-100, empty: where it stands now). Outputs: `exec_id`, `position`, `transport`.
 
 Examples:
@@ -200,7 +201,7 @@ GLADYS_HOST_API_URL=http://localhost:1443 \
 
 ## Tests
 
-`npm test` runs the whole integration against the fake Gladys of the SDK, a fake Somfy cloud (token endpoint, cloud API) and a fake TaHoma box (HTTPS with a test certificate authority), which answer with the setups, scenarios and error bodies recorded by pyoverkiz. Covered: discovery from a real setup (17 devices), states as strings or numbers, positions and their reserved values, every command, the local channel found by mDNS or typed, the fallback to the cloud (token refused, rogue certificate, certificate of another box) and the return to the local channel, the preference for the cloud, a lost box, an expired listener, the local mode enabled from the account, scenarios on both channels, the three triggers, the three actions, the three widgets validated by `validateWidgetContent`, restarts. The ids are checked against a baseline (they are forever), the manifest against the code, the translations and the release script. The CI also builds the image and starts it like Gladys does (read-only, 256 MB, no network).
+`npm test` runs the whole integration against the fake Gladys of the SDK, a fake Somfy cloud (token endpoint, cloud API) and a fake TaHoma box (HTTPS with a test certificate authority), which answer with the setups, scenarios and error bodies recorded by pyoverkiz. Covered: discovery from a real setup (17 devices), states as strings or numbers, positions and their reserved values, every command, the local channel found by mDNS or typed, the fallback to the cloud (token refused, rogue certificate, certificate of another box) and the return to the local channel, the preference for the cloud, a lost box, an expired listener, the local mode enabled from the account, scenarios on both channels, the three triggers, the four actions, the three widgets validated by `validateWidgetContent`, restarts. The ids are checked against a baseline (they are forever), the manifest against the code, the translations and the release script. The CI also builds the image and starts it like Gladys does (read-only, 256 MB, no network).
 
 ## Release process
 

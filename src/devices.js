@@ -447,6 +447,37 @@ export function commandsFor(device, key, value) {
   return [];
 }
 
+/**
+ * @description The low speed ("Discreet" in the TaHoma app) command moving a
+ * cover to a position.
+ * @param {object} cover - coverOf(device), with `discreet`.
+ * @param {number} open - How open, 0 to 100.
+ * @returns {object} The command.
+ */
+const discreetCommand = (cover, open) => command(cover.discreet, [100 - open, 'lowspeed']);
+
+/**
+ * @description The commands moving a cover to a position, at low speed when
+ * asked ("Discreet" in the TaHoma app).
+ * @param {object} device - Normalized TaHoma device.
+ * @param {number|string} value - How open, 0 to 100.
+ * @param {{ discreet?: boolean }} [options] - Low speed.
+ * @returns {object[]|null} The commands, null when the cover cannot.
+ * @throws {RangeError} When the value is out of range.
+ */
+export function positionCommands(device, value, { discreet = false } = {}) {
+  const cover = coverOf(device);
+  // Number('') is 0: an empty field must not close the cover.
+  if (value === null || value === undefined || value === '') {
+    throw new RangeError('');
+  }
+  const open = clampPercent(value);
+  if (discreet) {
+    return cover?.discreet ? [discreetCommand(cover, open)] : null;
+  }
+  return cover?.position ? commandsFor(device, FEATURE_KEYS.POSITION, open) : null;
+}
+
 /** Commands of the `send_command` scene action and of the widget buttons. */
 export const SEND_COMMANDS = ['open', 'close', 'stop', 'my', 'identify'];
 
@@ -454,13 +485,17 @@ export const SEND_COMMANDS = ['open', 'close', 'stop', 'my', 'identify'];
  * @description The Overkiz commands of a `send_command` value.
  * @param {object} device - Normalized TaHoma device.
  * @param {string} name - One of SEND_COMMANDS.
+ * @param {{ discreet?: boolean }} [options] - Open and close at low speed.
  * @returns {object[]|null} The commands, null when the device cannot.
  */
-export function namedCommand(device, name) {
+export function namedCommand(device, name, { discreet = false } = {}) {
   const cover = coverOf(device);
   switch (name) {
     case 'open':
     case 'close':
+      if (discreet) {
+        return cover?.discreet ? [discreetCommand(cover, name === 'open' ? 100 : 0)] : null;
+      }
       if (cover) {
         return [command(cover[name])];
       }

@@ -471,6 +471,38 @@
           "key": "command",
           "type": "select",
           "values": ["open", "close", "stop", "my", "identify"]
+        },
+        {
+          "key": "discreet",
+          "type": "boolean"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "exec_id",
+          "type": "string"
+        },
+        {
+          "key": "transport",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "set_position",
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices"
+        },
+        {
+          "key": "position",
+          "type": "number"
+        },
+        {
+          "key": "discreet",
+          "type": "boolean"
         }
       ],
       "outputs": [

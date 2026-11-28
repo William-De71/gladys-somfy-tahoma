@@ -15,6 +15,8 @@
 //   send_command                 open, close, stop, "My" position, identify
 //   set_my_position              save the "My" position of a cover (motors
 //                                taking setMemorized1Position)
+//   set_position                 move a cover, at low speed if asked
+//                                ("Discreet" in the TaHoma app)
 // -----------------------------------------------------------------------------
 
 import { SEND_COMMANDS } from './devices.js';
@@ -29,6 +31,7 @@ export const SCENE_ACTIONS = {
   RUN_SCENARIO: 'run_scenario',
   SEND_COMMAND: 'send_command',
   SET_MY_POSITION: 'set_my_position',
+  SET_POSITION: 'set_position',
 };
 
 export const AVAILABILITY_STATES = ['available', 'unavailable'];
@@ -48,6 +51,7 @@ export const SCENE_ACTION_OUTPUTS = {
   [SCENE_ACTIONS.RUN_SCENARIO]: ['exec_id', 'scenario', 'transport'],
   [SCENE_ACTIONS.SEND_COMMAND]: ['exec_id', 'transport'],
   [SCENE_ACTIONS.SET_MY_POSITION]: ['exec_id', 'position', 'transport'],
+  [SCENE_ACTIONS.SET_POSITION]: ['exec_id', 'transport'],
 };
 
 /**

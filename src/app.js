@@ -25,6 +25,7 @@ import {
   FEATURE_KEYS,
   memorizeCommands,
   namedCommand,
+  positionCommands,
 } from './devices.js';
 import { t, text, truncate, truncateAll, LANGUAGES } from './i18n.js';
 import { ERROR_KINDS } from './overkiz/http.js';
@@ -627,12 +628,39 @@ export function createApp(
     };
   });
 
+  // A boolean field may come as a string from the scene editor.
+  const yes = (value) => value === true || value === 'true' || value === 1 || value === '1';
+
   gladys.onSceneAction(SCENE_ACTIONS.SEND_COMMAND, async (fields = {}) => {
     const device = deviceOfId(fields.device);
     const name = String(fields.command ?? '');
-    const commands = namedCommand(device, name);
+    const discreet = yes(fields.discreet) && (name === 'open' || name === 'close');
+    const commands = namedCommand(device, name, { discreet });
     if (!commands) {
+      if (discreet && namedCommand(device, name)) {
+        throw userError('errorNoDiscreet', { name: nameOf(device) });
+      }
       throw userError('errorCommand', { name: nameOf(device), command: truncate(name, 30) });
+    }
+    const execId = await send(device, commands);
+    remember(fromScenes, execId);
+    return { exec_id: execId, transport: view.transport ?? 'none' };
+  });
+
+  gladys.onSceneAction(SCENE_ACTIONS.SET_POSITION, async (fields = {}) => {
+    const device = deviceOfId(fields.device);
+    const discreet = yes(fields.discreet);
+    let commands;
+    try {
+      commands = positionCommands(device, fields.position, { discreet });
+    } catch (error) {
+      if (error instanceof RangeError) {
+        throw userError('errorValue', { value: truncate(error.message, 60) });
+      }
+      throw error;
+    }
+    if (!commands) {
+      throw userError(discreet ? 'errorNoDiscreet' : 'errorNoPosition', { name: nameOf(device) });
     }
     const execId = await send(device, commands);
     remember(fromScenes, execId);

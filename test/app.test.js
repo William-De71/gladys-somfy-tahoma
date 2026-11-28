@@ -640,3 +640,58 @@ test('set_my_position: saved in the motor, inverted like the position, read back
     await stop();
   }
 });
+
+test('discreet: low speed closure like the TaHoma app, only where the motor offers it', async () => {
+  const { fake, server, stop } = await setup();
+  try {
+    const last = () => executions(server).at(-1).actions[0].commands;
+    ok(
+      await fake.sceneAction('send_command', {
+        device: device(LIVING),
+        command: 'open',
+        discreet: true,
+      }),
+    );
+    assert.deepEqual(last(), [{ name: 'setClosureAndLinearSpeed', parameters: [0, 'lowspeed'] }]);
+    ok(
+      await fake.sceneAction('send_command', {
+        device: device(LIVING),
+        command: 'close',
+        discreet: 'true',
+      }),
+    );
+    assert.deepEqual(last(), [{ name: 'setClosureAndLinearSpeed', parameters: [100, 'lowspeed'] }]);
+    // Stop and "My" ignore the option.
+    ok(
+      await fake.sceneAction('send_command', {
+        device: device(LIVING),
+        command: 'my',
+        discreet: true,
+      }),
+    );
+    assert.deepEqual(last(), [{ name: 'my', parameters: [] }]);
+    ok(
+      await fake.sceneAction('set_position', {
+        device: device(LIVING),
+        position: 30,
+        discreet: true,
+      }),
+    );
+    assert.deepEqual(last(), [{ name: 'setClosureAndLinearSpeed', parameters: [70, 'lowspeed'] }]);
+    ok(await fake.sceneAction('set_position', { device: device(LIVING), position: 30 }));
+    assert.deepEqual(last(), [{ name: 'setClosure', parameters: [70] }]);
+    for (const [key, fields, error] of [
+      ['send_command', { device: device(VELUX), command: 'open', discreet: true }, /mode discret/],
+      ['set_position', { device: device(VELUX), position: 50, discreet: true }, /mode discret/],
+      ['set_position', { device: device(KITCHEN), position: 50 }, /ne peut pas aller/],
+      ['set_position', { device: device(LIVING), position: '' }, /hors limites/],
+      ['set_position', { device: device(LIVING), position: 101 }, /hors limites/],
+    ]) {
+      const refused = await fake.sceneAction(key, fields);
+      assert.equal(refused.success, false, JSON.stringify(fields));
+      assert.match(refused.error, error);
+    }
+  } finally {
+    await stop();
+  }
+});

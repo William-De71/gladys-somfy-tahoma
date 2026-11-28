@@ -242,6 +242,18 @@ const MESSAGES = {
     de: '{name} hat keine „My“-Position, die Gladys festlegen kann, oder seine Position ist unbekannt.',
     es: '{name} no tiene una posición «My» que Gladys pueda definir, o su posición es desconocida.',
   },
+  errorNoDiscreet: {
+    en: '{name} has no discreet mode (low speed).',
+    fr: '{name} n’a pas de mode discret (vitesse lente).',
+    de: '{name} hat keinen Leisemodus (langsame Geschwindigkeit).',
+    es: '{name} no tiene modo discreto (velocidad lenta).',
+  },
+  errorNoPosition: {
+    en: '{name} cannot go to a position.',
+    fr: '{name} ne peut pas aller à une position.',
+    de: '{name} kann keine Position anfahren.',
+    es: '{name} no puede ir a una posición.',
+  },
   errorCommand: {
     en: '{name} does not take the command “{command}”.',
     fr: '{name} n’accepte pas la commande « {command} ».',

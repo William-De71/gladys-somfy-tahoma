@@ -148,6 +148,11 @@ Befehle und Zustände über Somfy.
 - **TaHoma-Szenario starten**, über seinen Namen. Im lokalen Modus werden
   seine Befehle im lokalen Netzwerk wiedergegeben.
 - **TaHoma-Befehl senden**: „My“, öffnen, schließen, stopp, identifizieren.
+  Option „Leise“, um langsam zu öffnen und zu schließen, wie der Schalter der
+  TaHoma-App.
+- **TaHoma-Behang auf eine Position fahren**: Öffnung in %, mit der Option
+  „Leise“ (langsam). Nur für Motoren, die diesen Modus in der TaHoma-App
+  haben; sonst antwortet Gladys, dass der Behang keinen Leisemodus hat.
 - **„My“-Position eines TaHoma-Behangs festlegen**: speichert die
   Lieblingsposition im Motor (Öffnung in %, oder leer für die aktuelle
   Position), wie die TaHoma-App. Nur für io-Motoren, die das erlauben:
