@@ -146,6 +146,11 @@ passent par Somfy.
 - **Lancer un scénario TaHoma**, par son nom. En mode local, ses commandes
   sont rejouées sur le réseau local.
 - **Envoyer une commande TaHoma** : « My », ouvrir, fermer, stop, identifier.
+- **Définir la position « My » d’un volet TaHoma** : enregistre la position
+  favorite dans le moteur (une ouverture en %, ou vide pour la position
+  actuelle), comme l’application TaHoma. Seulement pour les moteurs io qui le
+  permettent : les Velux n’ont pas de position « My », Gladys ne l’affiche
+  donc pas pour eux.
 
 ### Exemples de scènes
 

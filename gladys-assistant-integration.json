@@ -786,6 +786,87 @@
           }
         }
       ]
+    },
+    {
+      "key": "set_my_position",
+      "timeout_seconds": 20,
+      "label": {
+        "en": "Set the “My” position of a TaHoma cover",
+        "fr": "Définir la position « My » d’un volet TaHoma",
+        "de": "„My“-Position eines TaHoma-Behangs festlegen",
+        "es": "Definir la posición «My» de una persiana TaHoma"
+      },
+      "description": {
+        "en": "Saves the favourite position in the motor, like the TaHoma app. Only for the io motors that allow it (not Velux).",
+        "fr": "Enregistre la position favorite dans le moteur, comme l’application TaHoma. Seulement pour les moteurs io qui le permettent (pas les Velux).",
+        "de": "Speichert die Lieblingsposition im Motor, wie die TaHoma-App. Nur für io-Motoren, die das erlauben (nicht Velux).",
+        "es": "Guarda la posición favorita en el motor, como la aplicación TaHoma. Solo para los motores io que lo permiten (no Velux)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": true,
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "position",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100,
+          "label": {
+            "en": "How open (%)",
+            "fr": "Ouverture (%)",
+            "de": "Öffnung (%)",
+            "es": "Apertura (%)"
+          },
+          "description": {
+            "en": "100 = open. Empty: where the cover stands now.",
+            "fr": "100 = ouvert. Vide : là où le volet se trouve maintenant.",
+            "de": "100 = offen. Leer: wo der Behang gerade steht.",
+            "es": "100 = abierta. Vacío: donde está ahora la persiana."
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "exec_id",
+          "type": "string",
+          "label": {
+            "en": "Execution id",
+            "fr": "Identifiant d’exécution",
+            "de": "Ausführungs-ID",
+            "es": "Id de ejecución"
+          }
+        },
+        {
+          "key": "position",
+          "type": "number",
+          "label": {
+            "en": "“My” position (%)",
+            "fr": "Position « My » (%)",
+            "de": "„My“-Position (%)",
+            "es": "Posición «My» (%)"
+          }
+        },
+        {
+          "key": "transport",
+          "type": "string",
+          "label": {
+            "en": "Channel (local, cloud)",
+            "fr": "Canal (local, cloud)",
+            "de": "Kanal (local, cloud)",
+            "es": "Canal (local, cloud)"
+          }
+        }
+      ]
     }
   ]
 }

@@ -180,6 +180,19 @@ export const hasState = (device, name) => device.declared.has(name) || device.st
 /** The device takes the command. */
 export const hasCommand = (device, name) => device.commands.has(name);
 
+/** A Velux product (io-homecontrol, sold with or paired to the box). */
+export const isVelux = (device) =>
+  /velux/i.test(device.manufacturer ?? '') || /velux/i.test(device.controllable ?? '');
+
+/**
+ * @description The "My" command of a device, null without one. Velux motors
+ * declare `my` and `core:Memorized1PositionState` like every io motor, but
+ * have no "My" position: the TaHoma app neither shows nor sets it.
+ * @param {object} device - Normalized device.
+ * @returns {'my'|null} The command.
+ */
+export const myCommandOf = (device) => (hasCommand(device, 'my') && !isVelux(device) ? 'my' : null);
+
 // --- Covers -------------------------------------------------------------------------
 
 const COVER_CLASSES = new Set([
@@ -212,8 +225,8 @@ const DIRECTION_PAIRS = [
  * @description How a cover is driven, from its commands and states
  * (the same choices as the Home Assistant overkiz integration).
  * @param {object} device - Normalized device.
- * @returns {object|null} `{ curtain, open, close, stop, my, toggle, position,
- *   tilt, feedback }`, null when the device is not a cover.
+ * @returns {object|null} `{ curtain, open, close, stop, my, memorize, toggle,
+ *   position, tilt, feedback }`, null when the device is not a cover.
  */
 export function coverOf(device) {
   if (!COVER_CLASSES.has(device.uiClass) && !COVER_WIDGETS.has(device.widget)) {
@@ -249,7 +262,12 @@ export function coverOf(device) {
     open: pair?.[0] ?? 'cycle',
     close: pair?.[1] ?? 'cycle',
     stop: hasCommand(device, 'stop') ? 'stop' : null,
-    my: hasCommand(device, 'my') ? 'my' : null,
+    my: myCommandOf(device),
+    // Saving the "My" position (HA: the "My position" number entity).
+    memorize:
+      position && myCommandOf(device) && hasCommand(device, 'setMemorized1Position')
+        ? 'setMemorized1Position'
+        : null,
     toggle,
     position,
     tilt,

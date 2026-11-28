@@ -142,6 +142,10 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
 - **Ejecutar un escenario TaHoma**, por su nombre. En modo local, sus órdenes
   se repiten en la red local.
 - **Enviar una orden TaHoma**: «My», abrir, cerrar, parar, identificar.
+- **Definir la posición «My» de una persiana TaHoma**: guarda la posición
+  favorita en el motor (apertura en %, o vacío para la posición actual), como
+  la aplicación TaHoma. Solo para los motores io que lo permiten: las
+  persianas Velux no tienen posición «My», así que Gladys no la muestra.
 
 ### Ejemplos de escenas
 

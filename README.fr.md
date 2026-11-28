@@ -19,7 +19,7 @@ Votre box Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) dans Gladys Assistant 
 - **Volets** (état, position, lames, « My »), **lumières** (marche / arrêt, intensité), **prises**, **capteurs** (température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie, CO2, puissance, index d’énergie).
 - **États poussés** : l’écouteur d’événements de la box, relevé toutes les 2 s sur le réseau local, toutes les 30 s sur le cloud (2 s pendant une minute après une commande) ; Gladys n’interroge rien en boucle.
 - **Trois widgets** : un volet avec ses boutons et sa position « My », la box et ses volets d’un coup d’œil, les scénarios TaHoma avec des boutons pour les lancer.
-- **Trois déclencheurs de scène** (une commande a échoué, un appareil ne répond plus ou à nouveau, la box est perdue ou revenue) et **deux actions de scène** (lancer un scénario TaHoma, rejoué en local en mode local ; envoyer une commande comme « My »).
+- **Trois déclencheurs de scène** (une commande a échoué, un appareil ne répond plus ou à nouveau, la box est perdue ou revenue) et **trois actions de scène** (lancer un scénario TaHoma, rejoué en local en mode local ; envoyer une commande comme « My » ; définir la position « My »).
 - Anglais, français, allemand et espagnol.
 
 Le store propose déjà une intégration **Overkiz** ([cicoub13/gladys-overkiz](https://github.com/cicoub13/gladys-overkiz)), en cloud seulement, qui gère aussi les comptes Atlantic Cozytouch, Flexom, Rexel et Hitachi. Celle-ci est dédiée aux box Somfy et ajoute le mode local.
@@ -125,6 +125,7 @@ Actions :
 
 - `run_scenario` — **Lancer un scénario TaHoma** par son nom (ou son identifiant). Sur le cloud : `exec/<id>` ; sur l’API locale : ses actions rejouées avec `exec/apply`. Sorties : `exec_id`, `scenario`, `transport`.
 - `send_command` — **Envoyer une commande TaHoma** à un appareil : `open`, `close`, `stop`, `my`, `identify`. Sorties : `exec_id`, `transport`.
+- `set_my_position` — **Définir la position « My » d’un volet TaHoma** (moteurs io qui acceptent `setMemorized1Position`, jamais les Velux) : champ `position` (ouverture, 0-100, vide : la position actuelle). Sorties : `exec_id`, `position`, `transport`.
 
 Exemples :
 
@@ -199,7 +200,7 @@ GLADYS_HOST_API_URL=http://localhost:1443 \
 
 ## Tests
 
-`npm test` fait tourner toute l’intégration contre le faux Gladys du SDK, un faux cloud Somfy (jeton, API cloud) et une fausse box TaHoma (HTTPS avec une autorité de test), qui répondent avec les installations, scénarios et corps d’erreur enregistrés par pyoverkiz. Couvert : la découverte depuis une vraie installation (17 appareils), les états en chaînes ou en nombres, les positions et leurs valeurs réservées, chaque commande, le canal local trouvé par mDNS ou saisi, le repli sur le cloud (jeton refusé, faux certificat, certificat d’une autre box) et le retour au local, la préférence pour le cloud, une box perdue, un écouteur expiré, le mode local activé depuis le compte, les scénarios sur les deux canaux, les trois déclencheurs, les deux actions, les trois widgets validés par `validateWidgetContent`, les redémarrages. Les identifiants sont comparés à une référence (ils sont éternels), le manifeste au code, ainsi que les traductions et le script de release. La CI construit aussi l’image et la démarre comme Gladys (lecture seule, 256 Mo, sans réseau).
+`npm test` fait tourner toute l’intégration contre le faux Gladys du SDK, un faux cloud Somfy (jeton, API cloud) et une fausse box TaHoma (HTTPS avec une autorité de test), qui répondent avec les installations, scénarios et corps d’erreur enregistrés par pyoverkiz. Couvert : la découverte depuis une vraie installation (17 appareils), les états en chaînes ou en nombres, les positions et leurs valeurs réservées, chaque commande, le canal local trouvé par mDNS ou saisi, le repli sur le cloud (jeton refusé, faux certificat, certificat d’une autre box) et le retour au local, la préférence pour le cloud, une box perdue, un écouteur expiré, le mode local activé depuis le compte, les scénarios sur les deux canaux, les trois déclencheurs, les trois actions, les trois widgets validés par `validateWidgetContent`, les redémarrages. Les identifiants sont comparés à une référence (ils sont éternels), le manifeste au code, ainsi que les traductions et le script de release. La CI construit aussi l’image et la démarre comme Gladys (lecture seule, 256 Mo, sans réseau).
 
 ## Processus de release
 

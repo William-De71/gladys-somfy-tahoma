@@ -148,6 +148,10 @@ Befehle und Zustände über Somfy.
 - **TaHoma-Szenario starten**, über seinen Namen. Im lokalen Modus werden
   seine Befehle im lokalen Netzwerk wiedergegeben.
 - **TaHoma-Befehl senden**: „My“, öffnen, schließen, stopp, identifizieren.
+- **„My“-Position eines TaHoma-Behangs festlegen**: speichert die
+  Lieblingsposition im Motor (Öffnung in %, oder leer für die aktuelle
+  Position), wie die TaHoma-App. Nur für io-Motoren, die das erlauben:
+  Velux-Behänge haben keine „My“-Position, Gladys zeigt sie dort nicht an.
 
 ### Szenen-Beispiele
 

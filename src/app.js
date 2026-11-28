@@ -23,6 +23,7 @@ import {
   deviceValues,
   DEVICE_TYPE,
   FEATURE_KEYS,
+  memorizeCommands,
   namedCommand,
 } from './devices.js';
 import { t, text, truncate, truncateAll, LANGUAGES } from './i18n.js';
@@ -636,6 +637,25 @@ export function createApp(
     const execId = await send(device, commands);
     remember(fromScenes, execId);
     return { exec_id: execId, transport: view.transport ?? 'none' };
+  });
+
+  gladys.onSceneAction(SCENE_ACTIONS.SET_MY_POSITION, async (fields = {}) => {
+    const device = deviceOfId(fields.device);
+    let memorize;
+    try {
+      memorize = memorizeCommands(device, fields.position);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        throw userError('errorValue', { value: truncate(error.message, 60) });
+      }
+      throw error;
+    }
+    if (!memorize) {
+      throw userError('errorNoMy', { name: nameOf(device) });
+    }
+    const execId = await send(device, memorize.commands);
+    remember(fromScenes, execId);
+    return { exec_id: execId, position: memorize.position, transport: view.transport ?? 'none' };
   });
 
   // --- Widgets ------------------------------------------------------------------------------

@@ -583,3 +583,60 @@ test('discovery update: the transport badge comes back, the battery shows in the
     await stop();
   }
 });
+
+test('Velux: no "My" position, line, button nor command', async () => {
+  const { fake, stop } = await setup();
+  try {
+    const solar = widget(await fake.widgetGet('cover', { settings: { device: device(VELUX) } }));
+    assert.deepEqual(
+      solar.components.filter((item) => item.type === 'button').map((item) => item.label.en),
+      ['Open', 'Stop', 'Close'],
+    );
+    const labels = solar.components
+      .find((item) => item.type === 'status')
+      .items.map((item) => item.label.en);
+    assert.equal(labels.includes('“My” position'), false);
+    const refused = await fake.sceneAction('send_command', {
+      device: device(VELUX),
+      command: 'my',
+    });
+    assert.equal(refused.success, false);
+    assert.match(refused.error, /n’accepte pas la commande/);
+  } finally {
+    await stop();
+  }
+});
+
+test('set_my_position: saved in the motor, inverted like the position, read back', async () => {
+  const { fake, server, stop } = await setup();
+  try {
+    const set = outputs(
+      await fake.sceneAction('set_my_position', { device: device(LIVING), position: 30 }),
+    );
+    assert.equal(set.position, 30);
+    assert.equal(set.transport, 'local');
+    assert.deepEqual(executions(server).at(-1).actions[0].commands, [
+      { name: 'setMemorized1Position', parameters: [70] },
+      { name: 'refreshMemorized1Position', parameters: [] },
+    ]);
+    // Empty: where the cover stands (closed in the fixture).
+    const here = outputs(await fake.sceneAction('set_my_position', { device: device(LIVING) }));
+    assert.equal(here.position, 0);
+    assert.deepEqual(executions(server).at(-1).actions[0].commands[0], {
+      name: 'setMemorized1Position',
+      parameters: [100],
+    });
+    for (const [fields, error] of [
+      [{ device: device(VELUX) }, /pas de position « My »/],
+      [{ device: device(WIRED_VELUX), position: 50 }, /pas de position « My »/],
+      [{ device: device(KITCHEN), position: 50 }, /pas de position « My »/],
+      [{ device: device(LIVING), position: 150 }, /hors limites/],
+    ]) {
+      const refused = await fake.sceneAction('set_my_position', fields);
+      assert.equal(refused.success, false);
+      assert.match(refused.error, error);
+    }
+  } finally {
+    await stop();
+  }
+});

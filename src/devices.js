@@ -32,6 +32,7 @@ import {
   isShown,
   isSwitch,
   lightOf,
+  myCommandOf,
   opennessOf,
   platformIdOf,
   STATES,
@@ -473,7 +474,7 @@ export function namedCommand(device, name) {
       }
       return cover?.my && isMoving(device) ? [command(cover.my)] : null;
     case 'my':
-      return hasCommand(device, 'my') ? [command('my')] : null;
+      return myCommandOf(device) ? [command('my')] : null;
     case 'identify':
       // `wink` takes a parameter whose meaning is not documented: not used.
       for (const candidate of ['identify', 'startIdentify']) {
@@ -485,4 +486,31 @@ export function namedCommand(device, name) {
     default:
       return null;
   }
+}
+
+/**
+ * @description The commands saving the "My" position of a cover, then asking
+ * the motor for it, so that the widget shows the new value.
+ * @param {object} device - Normalized TaHoma device.
+ * @param {number|string|null} [value] - How open, 0 to 100; empty: where the
+ *   cover stands now.
+ * @returns {{ commands: object[], position: number }|null} Null when the
+ *   motor has no "My" position to set, or its position is unknown.
+ * @throws {RangeError} When the value is out of range.
+ */
+export function memorizeCommands(device, value) {
+  const cover = coverOf(device);
+  if (!cover?.memorize) {
+    return null;
+  }
+  const empty = value === null || value === undefined || value === '';
+  const position = empty ? opennessOf(device, cover.position) : clampPercent(value);
+  if (position === null) {
+    return null;
+  }
+  const commands = [command(cover.memorize, [cover.position.inverted ? 100 - position : position])];
+  if (hasCommand(device, 'refreshMemorized1Position')) {
+    commands.push(command('refreshMemorized1Position'));
+  }
+  return { commands, position };
 }

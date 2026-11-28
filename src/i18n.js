@@ -236,6 +236,12 @@ const MESSAGES = {
     de: 'Wert außerhalb des Bereichs: {value}.',
     es: 'Valor fuera de rango: {value}.',
   },
+  errorNoMy: {
+    en: '{name} has no “My” position Gladys can set, or its position is unknown.',
+    fr: '{name} n’a pas de position « My » que Gladys peut définir, ou sa position est inconnue.',
+    de: '{name} hat keine „My“-Position, die Gladys festlegen kann, oder seine Position ist unbekannt.',
+    es: '{name} no tiene una posición «My» que Gladys pueda definir, o su posición es desconocida.',
+  },
   errorCommand: {
     en: '{name} does not take the command “{command}”.',
     fr: '{name} n’accepte pas la commande « {command} ».',

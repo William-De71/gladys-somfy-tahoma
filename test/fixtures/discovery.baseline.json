@@ -483,6 +483,34 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "key": "set_my_position",
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices"
+        },
+        {
+          "key": "position",
+          "type": "number"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "exec_id",
+          "type": "string"
+        },
+        {
+          "key": "position",
+          "type": "number"
+        },
+        {
+          "key": "transport",
+          "type": "string"
+        }
+      ]
     }
   ]
 }

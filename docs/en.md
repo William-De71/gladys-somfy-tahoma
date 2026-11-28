@@ -138,6 +138,10 @@ go through Somfy.
 - **Run a TaHoma scenario**, by its name. In local mode, its commands are
   replayed on the local network.
 - **Send a TaHoma command**: “My”, open, close, stop, identify.
+- **Set the “My” position of a TaHoma cover**: saves the favourite position
+  in the motor (how open in %, or empty for where it stands now), like the
+  TaHoma app. Only for the io motors that allow it: Velux covers have no “My”
+  position, so Gladys does not show it for them.
 
 ### Scene examples
 
