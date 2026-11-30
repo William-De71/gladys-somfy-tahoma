@@ -118,8 +118,10 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
 - **Persiana TaHoma**: una persiana, cuánto está abierta, su estado, sus
   lamas, su posición «My» y su batería (persianas solares), con los botones
   abrir, parar, «My» y cerrar. Para un motor con modo discreto: una línea
-  «Modo discreto» y el ajuste **Botones discretos**, que hace abrir y cerrar
-  este widget a velocidad lenta.
+  «Modo discreto» y un botón **Discreto: sí / no** que activa o desactiva el
+  interruptor de la persiana. Una persiana con «My» y modo discreto solo tiene
+  sitio para uno de los dos: el ajuste **Botón adicional** elige («My» por
+  defecto).
 - **Modo discreto de cada persiana**: una persiana cuyo motor tiene velocidad
   lenta recibe un interruptor «Modo discreto» (para las persianas ya creadas,
   añadirlo con **Actualizar** en la pestaña Descubrir). Mientras está

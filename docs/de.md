@@ -124,8 +124,10 @@ Befehle und Zustände über Somfy.
 - **TaHoma-Behang**: ein Behang, wie weit geöffnet, sein Zustand, Lamellen,
   „My“-Position und Batterie (Solarbehänge), mit den Tasten öffnen, stopp,
   „My“ und schließen. Für einen Motor mit Leisemodus: eine Zeile
-  „Leisemodus“ und die Einstellung **Leise Tasten**, mit der dieses Widget
-  langsam öffnet und schließt.
+  „Leisemodus“ und eine Taste **Leise: ein / aus**, die den Schalter des
+  Behangs ein- oder ausschaltet. Ein Behang mit „My“ und Leisemodus hat nur für
+  eine der beiden Platz: die Einstellung **Zusätzliche Taste** wählt („My“
+  standardmäßig).
 - **Leisemodus jedes Behangs**: ein Behang, dessen Motor langsam fahren kann,
   bekommt einen Schalter „Leisemodus“ (bei bereits erstellten Behängen mit
   **Aktualisieren** im Tab Erkennung hinzufügen). Solange er an ist, fahren

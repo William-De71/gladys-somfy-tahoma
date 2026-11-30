@@ -2,9 +2,12 @@
 // Dashboard widgets.
 //
 //   cover      one cover (setting `device`): how open it is (a live gauge),
-//              what it does, its slats, its "My" position and its battery, the buttons
-//              open / stop / My / close. "My" is what Gladys has no button
-//              for: the favourite position stored in the motor.
+//              what it does, its slats, its "My" position, its discreet mode and
+//              its battery, the buttons open / stop / My / close. "My" is what
+//              Gladys has no button for: the favourite position stored in the
+//              motor. A cover with both "My" and the discreet mode has room for
+//              one of them (4 buttons): setting `button` chooses, the other
+//              shows when the cover lacks the one chosen.
 //   overview   the covers added to Gladys at a glance (setting `names`:
 //              which ones, in which order), and the box: channel in use
 //              (local or cloud), firmware, devices that stopped answering;
@@ -29,12 +32,13 @@ import { t, truncate } from './i18n.js';
 export const WIDGETS = { COVER: 'cover', OVERVIEW: 'overview', SCENARIOS: 'scenarios' };
 export const WIDGET_ACTIONS = {
   MY: 'my',
-  OPEN: 'open',
-  CLOSE: 'close',
+  DISCREET: 'discreet',
   REFRESH: 'refresh',
   RUN: 'run',
 };
 export const TTL_SECONDS = 3600;
+// Values of the `button` setting of the cover widget.
+export const EXTRA_BUTTONS = { MY: 'my', DISCREET: 'discreet' };
 export const OVERVIEW_TTL_SECONDS = 3600;
 export const SCENARIOS_TTL_SECONDS = 600;
 
@@ -56,9 +60,9 @@ const MAX_BUTTONS = 4;
  * @property {boolean} hasStop - A stop command exists.
  * @property {boolean} hasMy - A "My" command exists.
  * @property {boolean} hasDiscreet - The motor offers low speed ("Discreet").
- * @property {boolean} discreet - Commands go at low speed (switch or setting).
- * @property {boolean} discreetButtons - The open and close buttons of this
- *   widget go at low speed (its setting).
+ * @property {boolean} discreet - The discreet switch of the cover is on: every
+ *   command goes at low speed.
+ * @property {'my'|'discreet'|null} extra - The button between stop and close.
  * @property {number|null} battery - Battery, percent (null: none, or unknown).
  * @property {boolean} batteryLow - The battery is low.
  * @property {object} features - `{ state, position }` feature external ids.
@@ -161,17 +165,13 @@ export function buildCoverWidget(view) {
     });
     return { version: 1, ttl_seconds: TTL_SECONDS, components };
   }
-  // Discreet buttons go through an action: the feature would follow the
-  // switch of the device, not the setting of this widget.
-  const slow = (key) => ({ action: { key, params: { device: view.deviceId } } });
   components.push({
     type: 'button',
     label: t('widgetOpenButton'),
     icon: 'arrow-up',
     style: 'secondary',
-    ...(view.discreetButtons
-      ? slow(WIDGET_ACTIONS.OPEN)
-      : { device_feature: features.state, value: 1 }),
+    device_feature: features.state,
+    value: 1,
   });
   if (view.hasStop) {
     components.push({
@@ -183,7 +183,7 @@ export function buildCoverWidget(view) {
       value: 0,
     });
   }
-  if (view.hasMy) {
+  if (view.extra === EXTRA_BUTTONS.MY) {
     components.push({
       type: 'button',
       label: t('widgetMyButton'),
@@ -191,15 +191,23 @@ export function buildCoverWidget(view) {
       style: 'primary',
       action: { key: WIDGET_ACTIONS.MY, params: { device: view.deviceId } },
     });
+  } else if (view.extra === EXTRA_BUTTONS.DISCREET) {
+    // A toggle: the label says the state, a tap turns the switch of the cover.
+    components.push({
+      type: 'button',
+      label: t(view.discreet ? 'widgetDiscreetButtonOn' : 'widgetDiscreetButtonOff'),
+      icon: 'moon',
+      style: view.discreet ? 'primary' : 'secondary',
+      action: { key: WIDGET_ACTIONS.DISCREET, params: { device: view.deviceId } },
+    });
   }
   components.push({
     type: 'button',
     label: t('widgetClose'),
     icon: 'arrow-down',
     style: 'secondary',
-    ...(view.discreetButtons
-      ? slow(WIDGET_ACTIONS.CLOSE)
-      : { device_feature: features.state, value: -1 }),
+    device_feature: features.state,
+    value: -1,
   });
   return { version: 1, ttl_seconds: TTL_SECONDS, components };
 }

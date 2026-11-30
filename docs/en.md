@@ -116,8 +116,9 @@ go through Somfy.
 - **TaHoma cover**: one cover, how open it is, its state, slats, “My”
   position and battery (solar covers), with the open, stop, “My” and close
   buttons. For a motor offering the discreet mode: a “Discreet mode” line, and
-  the **Discreet buttons** setting making this widget open and close at low
-  speed.
+  a **Discreet: on / off** button turning the cover's switch on or off. A
+  cover with both “My” and the discreet mode has room for one of the two: the
+  **Extra button** setting chooses (“My” by default).
 - **Discreet mode of each cover**: a cover whose motor offers low speed gets a
   “Discreet mode” switch (add it to the covers already created with
   **Update** in the Discover tab). While it is on, every command Gladys sends

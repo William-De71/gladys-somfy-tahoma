@@ -324,22 +324,37 @@
           }
         },
         {
-          "key": "discreet",
-          "type": "boolean",
+          "key": "button",
+          "type": "select",
           "required": false,
-          "default": false,
+          "default": "my",
           "label": {
-            "en": "Discreet buttons (low speed)",
-            "fr": "Boutons discrets (vitesse lente)",
-            "de": "Leise Tasten (langsam)",
-            "es": "Botones discretos (velocidad lenta)"
+            "en": "Extra button",
+            "fr": "Bouton en plus",
+            "de": "Zusätzliche Taste",
+            "es": "Botón adicional"
           },
           "description": {
-            "en": "The Open and Close buttons of this widget move the cover at low speed, like the “Discreet” mode of the TaHoma app. Only for the motors offering it.",
-            "fr": "Les boutons Ouvrir et Fermer de ce widget déplacent le volet à vitesse lente, comme le mode « Discret » de l’application TaHoma. Seulement pour les moteurs qui l’ont.",
-            "de": "Die Tasten Öffnen und Schließen dieses Widgets fahren den Behang langsam, wie der „Leise“-Modus der TaHoma-App. Nur für Motoren, die ihn haben.",
-            "es": "Los botones Abrir y Cerrar de este widget mueven la persiana a velocidad lenta, como el modo «Discreto» de la aplicación TaHoma. Solo para los motores que lo tienen."
-          }
+            "en": "Shown between Stop and Close. The other one shows when the cover lacks the one chosen.",
+            "fr": "Affiché entre Stop et Fermer. L’autre s’affiche quand le volet n’a pas celui choisi.",
+            "de": "Zwischen Stopp und Schließen angezeigt. Fehlt dem Behang die gewählte Taste, erscheint die andere.",
+            "es": "Se muestra entre Parar y Cerrar. Si la persiana no tiene el elegido, se muestra el otro."
+          },
+          "options": [
+            {
+              "value": "my",
+              "label": { "en": "My", "fr": "My", "de": "My", "es": "My" }
+            },
+            {
+              "value": "discreet",
+              "label": {
+                "en": "Discreet mode",
+                "fr": "Mode discret",
+                "de": "Leisemodus",
+                "es": "Modo discreto"
+              }
+            }
+          ]
         }
       ]
     },

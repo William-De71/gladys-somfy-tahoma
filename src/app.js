@@ -45,6 +45,7 @@ import {
   buildOverviewWidget,
   buildScenariosWidget,
   chooseScenarios,
+  EXTRA_BUTTONS,
   WIDGET_ACTIONS,
   WIDGETS,
 } from './widgets.js';
@@ -725,6 +726,17 @@ export function createApp(
 
   // --- Widgets ------------------------------------------------------------------------------
 
+  /**
+   * The button between stop and close: the one the `button` setting chooses
+   * ("My" by default), else the other one the cover has.
+   */
+  const extraButton = (cover, choice) => {
+    const offered = [cover.my && EXTRA_BUTTONS.MY, cover.discreet && EXTRA_BUTTONS.DISCREET].filter(
+      Boolean,
+    );
+    return offered.includes(choice) ? choice : (offered[0] ?? null);
+  };
+
   /** Snapshot of a cover for the widgets. */
   const coverView = (device, settings = {}) => {
     const cover = coverOf(device);
@@ -750,10 +762,8 @@ export function createApp(
       hasStop: Boolean(cover.stop || cover.my),
       hasMy: Boolean(cover.my),
       hasDiscreet: Boolean(cover.discreet),
-      // The widget setting makes its own buttons slow; the switch of the
-      // device makes every command slow.
-      discreetButtons: Boolean(cover.discreet) && yes(settings?.discreet),
-      discreet: isDiscreet(device) || (Boolean(cover.discreet) && yes(settings?.discreet)),
+      discreet: isDiscreet(device),
+      extra: extraButton(cover, settings?.button),
       battery: values.battery ?? null,
       batteryLow: values.battery_low === 1 || (values.battery ?? 100) <= 15,
       features: {
@@ -810,28 +820,24 @@ export function createApp(
   };
 
   gladys.onWidgetAction(WIDGETS.COVER, async (actionKey, params = {}, { settings } = {}) => {
-    const slow = actionKey === WIDGET_ACTIONS.OPEN || actionKey === WIDGET_ACTIONS.CLOSE;
-    if (actionKey !== WIDGET_ACTIONS.MY && !slow) {
+    if (actionKey !== WIDGET_ACTIONS.MY && actionKey !== WIDGET_ACTIONS.DISCREET) {
       return undefined;
     }
     try {
       const device = deviceOfId(settings?.device ?? params.device);
-      const commands = namedCommand(device, actionKey, { discreet: slow });
-      if (!commands) {
-        throw userError(slow ? 'errorNoDiscreet' : 'errorCommand', {
-          name: nameOf(device),
-          command: actionKey,
-        });
-      }
-      await send(device, commands);
-      if (slow) {
+      if (actionKey === WIDGET_ACTIONS.DISCREET) {
+        const on = !isDiscreet(device);
+        await setDiscreet(device, on);
         return truncateAll(
-          t(actionKey === WIDGET_ACTIONS.OPEN ? 'widgetOpening' : 'widgetClosing', {
-            name: nameOf(device),
-          }),
+          t(on ? 'widgetDiscreetEnabled' : 'widgetDiscreetDisabled', { name: nameOf(device) }),
           200,
         );
       }
+      const commands = namedCommand(device, actionKey);
+      if (!commands) {
+        throw userError('errorCommand', { name: nameOf(device), command: actionKey });
+      }
+      await send(device, commands);
       return truncateAll(t('widgetDone', { name: nameOf(device) }), 200);
     } catch (error) {
       return toast(error);

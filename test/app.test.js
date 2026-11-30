@@ -749,7 +749,7 @@ test('discreet switch: every command of the cover at low speed, kept in /data', 
   }
 });
 
-test('cover widget: discreet line, and slow buttons when the setting is on', async () => {
+test('cover widget: discreet line, and the extra button chosen in the settings', async () => {
   const { fake, server, stop } = await setup();
   try {
     const content = async (settings) =>
@@ -759,49 +759,52 @@ test('cover widget: discreet line, and slow buttons when the setting is on', asy
         .find((component) => component.type === 'status')
         .items.find((row) => row.label.fr === 'Mode discret');
     const buttons = (item) => item.components.filter((component) => component.type === 'button');
-    const plain = await content({});
+    const keys = (item) => buttons(item).map((button) => button.action?.key ?? button.value);
+    // "My" by default, an old boolean setting changes nothing.
+    const plain = await content({ discreet: true });
     assert.equal(line(plain).value.fr, 'Désactivé');
-    assert.deepEqual(
-      buttons(plain).map((button) => button.action?.key ?? button.value),
-      [1, 0, 'my', -1],
-    );
-    const quiet = await content({ discreet: true });
-    assert.equal(line(quiet).value.fr, 'Activé');
-    assert.deepEqual(
-      buttons(quiet).map((button) => button.action?.key ?? button.value),
-      ['open', 0, 'my', 'close'],
-    );
+    assert.deepEqual(keys(plain), [1, 0, 'my', -1]);
+    const quiet = await content({ button: 'discreet' });
+    assert.deepEqual(keys(quiet), [1, 0, 'discreet', -1]);
+    assert.equal(buttons(quiet)[2].label.fr, 'Discret : non');
     for (const language of ['en', 'fr', 'de', 'es']) {
       const { content: raw } = ok(
         await fake.widgetGet('cover', {
-          settings: { device: device(LIVING), discreet: true },
+          settings: { device: device(LIVING), button: 'discreet' },
           language,
         }),
       );
       assert.deepEqual(validateWidgetContent(raw), [], language);
     }
-    const toast = message(
-      await fake.widgetAction(
-        'cover',
-        'close',
-        { device: device(LIVING) },
-        { settings: { device: device(LIVING), discreet: true } },
-      ),
-    );
-    assert.match(toast.fr, /Volet séjour se ferme en mode discret/);
+    // The button turns the switch of the cover: kept, shown everywhere.
+    const press = async () =>
+      message(
+        await fake.widgetAction(
+          'cover',
+          'discreet',
+          { device: device(LIVING) },
+          { settings: { device: device(LIVING), button: 'discreet' } },
+        ),
+      );
+    assert.match((await press()).fr, /Mode discret activé pour Volet séjour/);
+    const on = await content({ button: 'discreet' });
+    assert.equal(line(on).value.fr, 'Activé');
+    assert.equal(buttons(on)[2].label.fr, 'Discret : oui');
+    assert.equal(line(await content({})).value.fr, 'Activé');
+    // Open and close follow the switch.
+    ok(await setValue(fake, device(LIVING), 'state', -1));
     assert.deepEqual(executions(server).at(-1).actions[0].commands, [
       { name: 'setClosureAndLinearSpeed', parameters: [100, 'lowspeed'] },
     ]);
-    // The switch of the device shows in every widget of the cover.
-    ok(await setValue(fake, device(LIVING), 'discreet', 1));
-    assert.equal(line(await content({})).value.fr, 'Activé');
-    // No low speed: no line, the setting changes nothing.
+    assert.match((await press()).fr, /Mode discret désactivé pour Volet séjour/);
+    assert.equal(line(await content({})).value.fr, 'Désactivé');
+    // No low speed: no line, "My" whatever the setting.
     const solar = widget(
-      await fake.widgetGet('cover', { settings: { device: device(VELUX), discreet: true } }),
+      await fake.widgetGet('cover', { settings: { device: device(VELUX), button: 'discreet' } }),
     );
     assert.equal(line(solar), undefined);
     assert.equal(
-      buttons(solar).some((button) => button.action),
+      buttons(solar).some((button) => button.action?.key === 'discreet'),
       false,
     );
   } finally {

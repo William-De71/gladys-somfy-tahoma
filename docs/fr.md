@@ -122,8 +122,10 @@ passent par Somfy.
 - **Volet TaHoma** : un volet, son ouverture, son état, ses lames, sa
   position « My » et sa batterie (volets solaires), avec les boutons ouvrir,
   stop, « My » et fermer. Pour un moteur qui a le mode discret : une ligne
-  « Mode discret », et le réglage **Boutons discrets** qui fait ouvrir et
-  fermer ce widget à vitesse lente.
+  « Mode discret », et un bouton **Discret : oui / non** qui allume ou éteint
+  l’interrupteur du volet. Un volet qui a « My » et le mode discret n’a de
+  place que pour l’un des deux : le réglage **Bouton en plus** choisit (« My »
+  par défaut).
 - **Mode discret de chaque volet** : un volet dont le moteur a la vitesse
   lente reçoit un interrupteur « Mode discret » (à ajouter aux volets déjà
   créés avec **Mettre à jour** dans l’onglet Découverte). Tant qu’il est

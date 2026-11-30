@@ -356,8 +356,9 @@
           "source": "devices"
         },
         {
-          "key": "discreet",
-          "type": "boolean"
+          "key": "button",
+          "type": "select",
+          "values": ["my", "discreet"]
         }
       ]
     },
