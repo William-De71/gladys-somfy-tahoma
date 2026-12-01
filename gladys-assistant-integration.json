@@ -355,6 +355,24 @@
               }
             }
           ]
+        },
+        {
+          "key": "discreet",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "label": {
+            "en": "Old setting, no effect",
+            "fr": "Ancien réglage, sans effet",
+            "de": "Alte Einstellung, ohne Wirkung",
+            "es": "Ajuste antiguo, sin efecto"
+          },
+          "description": {
+            "en": "Replaced by “Extra button” and the “Discreet mode” switch of each cover. Kept so that the widgets created before 0.6.0 stay valid.",
+            "fr": "Remplacé par « Bouton en plus » et l’interrupteur « Mode discret » de chaque volet. Gardé pour que les widgets créés avant la 0.6.0 restent valides.",
+            "de": "Ersetzt durch „Zusätzliche Taste“ und den Schalter „Leisemodus“ jedes Behangs. Bleibt, damit vor 0.6.0 erstellte Widgets gültig bleiben.",
+            "es": "Sustituido por «Botón adicional» y el interruptor «Modo discreto» de cada persiana. Se mantiene para que los widgets creados antes de la 0.6.0 sigan siendo válidos."
+          }
         }
       ]
     },

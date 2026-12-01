@@ -359,6 +359,10 @@
           "key": "button",
           "type": "select",
           "values": ["my", "discreet"]
+        },
+        {
+          "key": "discreet",
+          "type": "boolean"
         }
       ]
     },

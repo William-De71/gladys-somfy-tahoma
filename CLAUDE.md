@@ -149,5 +149,10 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
 - `ExteriorScreen` has both closure and deployment states: closure wins (HA).
 - Gladys does not send the user's language with a scan or a command: feature
   names and scene errors use the `language` setting.
+- Gladys checks the saved settings of a widget against the manifest at every
+  display and refuses a key no longer declared (`settings.<key>: unknown
+setting`, 0.6.0 broke the cover widgets this way): a released widget setting
+  stays declared, even with no effect (`discreet` of the cover widget).
+  `test/structure.test.js` lists the settings each release saved.
 - Never tested on a real box: when a user reports a difference, fix the fake
   box or cloud in `test/helpers/` first, then the code.

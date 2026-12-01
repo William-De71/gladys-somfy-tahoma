@@ -78,3 +78,30 @@ test('external ids, feature fields and manifest keys match the baseline', () => 
   }
   assert.deepEqual(current, JSON.parse(readFileSync(baselineUrl, 'utf8')));
 });
+
+// Gladys checks the saved settings of a widget against the manifest every time
+// it shows it, and refuses a key the manifest no longer declares
+// ("settings.<key>: unknown setting"): a widget setting, once released, stays
+// declared, even with no effect. One line per release that saved a new shape.
+const SAVED_WIDGET_SETTINGS = {
+  cover: [
+    { since: '0.1.0', settings: { device: 'x' } },
+    { since: '0.5.0', settings: { device: 'x', discreet: false } },
+    { since: '0.6.0', settings: { device: 'x', button: 'my', discreet: false } },
+  ],
+  overview: [{ since: '0.2.0', settings: { names: '' } }],
+  scenarios: [{ since: '0.1.0', settings: { names: '' } }],
+};
+
+test('widget settings saved by every release are still declared', () => {
+  const manifest = read('../gladys-assistant-integration.json');
+  for (const [key, saved] of Object.entries(SAVED_WIDGET_SETTINGS)) {
+    const widget = manifest.widgets.find((candidate) => candidate.key === key);
+    const declared = new Set(widget.settings.map((field) => field.key));
+    for (const { since, settings } of saved) {
+      for (const name of Object.keys(settings)) {
+        assert.ok(declared.has(name), `${key}: setting "${name}" saved since ${since}`);
+      }
+    }
+  }
+});
