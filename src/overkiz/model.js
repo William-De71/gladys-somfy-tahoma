@@ -42,6 +42,8 @@ export const STATES = {
   CO2: 'core:CO2ConcentrationState',
   POWER: 'core:ElectricPowerConsumptionState',
   ENERGY: 'core:ElectricEnergyConsumptionState',
+  RSSI: 'core:RSSILevelState',
+  RSSI_DISCRETE: 'core:DiscreteRSSILevelState',
 };
 
 // Positions the motors report when they do not know (HA overkiz, cover.py).

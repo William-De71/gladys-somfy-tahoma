@@ -80,7 +80,7 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
   `…:<feature key>` (`state`, `position`, `tilt`, `light`, `brightness`,
   `switch`, `temperature`, `luminance`, `humidity`, `contact`, `motion`,
   `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy`,
-  `discreet`).
+  `discreet`, `signal`).
   Config, action, field, widget, trigger, variable, output keys and select
   values too.
   `test/structure.test.js` pins them in `test/fixtures/discovery.baseline.json`:

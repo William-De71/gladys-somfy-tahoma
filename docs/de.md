@@ -81,16 +81,16 @@ Szenen-Fehlermeldungen.
 kann, erscheint mit dem Namen aus der TaHoma-App. Fügen Sie die gewünschten
 hinzu.
 
-| TaHoma-Gerät                                                   | In Gladys                                                                                                                                           |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rollladen, Jalousie, Screen, Fenster, Pergola, Garagentor, Tor | Rollladen: öffnen / stopp / schließen, Position, wenn der Motor sie meldet, Lamellen, wenn vorhanden                                                |
-| Markise                                                        | Rollladen, Position = Ausfahrweite                                                                                                                  |
-| Vorhang                                                        | Vorhang                                                                                                                                             |
-| Antrieb mit einer Taste                                        | Rollladen, öffnen und schließen drücken die Taste                                                                                                   |
-| RTS-Motor                                                      | Rollladen ohne Rückmeldung (RTS ist einseitig)                                                                                                      |
-| Licht                                                          | Licht: ein / aus, Helligkeit, wenn dimmbar                                                                                                          |
-| Steckdose, Relais, Pool                                        | Schalter                                                                                                                                            |
-| Sensoren                                                       | Temperatur, Lichtstärke, Luftfeuchtigkeit, Öffnung, Bewegung, Rauch, Wasserleck, Batterie und schwache Batterie, CO2, Leistung, Energiezähler (kWh) |
+| TaHoma-Gerät                                                   | In Gladys                                                                                                                                                            |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rollladen, Jalousie, Screen, Fenster, Pergola, Garagentor, Tor | Rollladen: öffnen / stopp / schließen, Position, wenn der Motor sie meldet, Lamellen, wenn vorhanden                                                                 |
+| Markise                                                        | Rollladen, Position = Ausfahrweite                                                                                                                                   |
+| Vorhang                                                        | Vorhang                                                                                                                                                              |
+| Antrieb mit einer Taste                                        | Rollladen, öffnen und schließen drücken die Taste                                                                                                                    |
+| RTS-Motor                                                      | Rollladen ohne Rückmeldung (RTS ist einseitig)                                                                                                                       |
+| Licht                                                          | Licht: ein / aus, Helligkeit, wenn dimmbar                                                                                                                           |
+| Steckdose, Relais, Pool                                        | Schalter                                                                                                                                                             |
+| Sensoren                                                       | Temperatur, Lichtstärke, Luftfeuchtigkeit, Öffnung, Bewegung, Rauch, Wasserleck, Batterie und schwache Batterie, CO2, Leistung, Energiezähler (kWh), Funksignal (io) |
 
 Positionen geben an, wie weit geöffnet ist (100 % = offen), wie überall in
 Gladys. Die Box meldet Änderungen selbst: Nichts wird abgefragt.
@@ -102,6 +102,12 @@ mittel 50 %, schwach 15 %, sehr schwach oder kritisch 5 %) und fügt einen
 Sensor **Batterie schwach** hinzu, aktiv ab der Stufe schwach. Ein bereits in
 Gladys angelegtes Gerät erhält diese Sensoren über **Aktualisieren** im
 Erkennungsbildschirm.
+
+Funksignal: Jedes io-homecontrol-Gerät erhält eine Funktion **Funksignal** (0
+bis 100 %, als Antennenbalken in Gladys): die Stärke des Signals, das die Box
+von ihm empfängt, gemessen bei jedem Funkaustausch. Ein schwaches Signal
+kann ein Gerät erklären, das nicht antwortet. Ein bereits angelegtes Gerät
+erhält sie über **Aktualisieren** im Tab Erkennung.
 
 Noch nicht unterstützt: Heizung (Thermostate, Ventile, Wärmepumpen), Alarme,
 Kameras und Hue-Lampen hinter der Box.

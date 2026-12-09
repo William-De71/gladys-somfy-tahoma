@@ -64,7 +64,13 @@ test('discovery: every device Gladys can show, ids from the deviceURL, never pol
     assert.equal(living.should_poll, false);
     assert.equal(living.poll_frequency, undefined);
     // `discreet`: the motor offers low speed (setClosureAndLinearSpeed).
-    assert.deepEqual(keys(living), ['state', 'position', 'discreet']);
+    // `signal`: an io motor reports the radio signal the box receives.
+    assert.deepEqual(keys(living), ['state', 'position', 'discreet', 'signal']);
+    assert.equal(featureOf(living, 'signal').name, 'Signal radio');
+    assert.equal(featureOf(living, 'signal').category, 'signal');
+    assert.equal(featureOf(living, 'signal').type, 'integer');
+    assert.equal(featureOf(living, 'signal').unit, 'percent');
+    assert.equal(featureOf(living, 'signal').read_only, true);
     assert.equal(featureOf(living, 'discreet').name, 'Mode discret');
     assert.equal(featureOf(living, 'discreet').read_only, false);
     assert.equal(featureOf(living, 'state').name, 'Ouvrir / fermer');
@@ -76,21 +82,22 @@ test('discovery: every device Gladys can show, ids from the deviceURL, never pol
     const kitchen = deviceOf(fake, device(KITCHEN));
     assert.deepEqual(keys(kitchen), ['state']);
     assert.equal(featureOf(kitchen, 'state').has_feedback, false);
-    assert.deepEqual(keys(deviceOf(fake, device(LAMP))), ['light', 'brightness']);
-    assert.deepEqual(keys(deviceOf(fake, device(PLUG))), ['switch']);
+    assert.deepEqual(keys(deviceOf(fake, device(LAMP))), ['light', 'brightness', 'signal']);
+    assert.deepEqual(keys(deviceOf(fake, device(PLUG))), ['switch', 'signal']);
     assert.deepEqual(keys(deviceOf(fake, device(DOOR))), ['contact']);
-    assert.deepEqual(keys(deviceOf(fake, device(THERMO))), ['temperature']);
+    assert.deepEqual(keys(deviceOf(fake, device(THERMO))), ['temperature', 'signal']);
     // Batteries reported as a word: a percentage and a low battery flag.
     assert.deepEqual(keys(deviceOf(fake, device(VELUX))), [
       'state',
       'position',
       'battery',
       'battery_low',
+      'signal',
     ]);
     assert.equal(featureOf(deviceOf(fake, device(VELUX)), 'battery_low').name, 'Batterie faible');
-    assert.deepEqual(keys(deviceOf(fake, device(SIREN))), ['battery', 'battery_low']);
+    assert.deepEqual(keys(deviceOf(fake, device(SIREN))), ['battery', 'battery_low', 'signal']);
     // A wired Velux declares the battery word without ever filling it.
-    assert.deepEqual(keys(deviceOf(fake, device(WIRED_VELUX))), ['state', 'position']);
+    assert.deepEqual(keys(deviceOf(fake, device(WIRED_VELUX))), ['state', 'position', 'signal']);
     // Every feature carries what the core requires to create it.
     for (const item of fake.discoveredDevices) {
       for (const feature of item.features) {
@@ -121,6 +128,11 @@ test('local first: mDNS finds the box, states and badges once created', async ()
     assert.equal(fake.lastState(`${device(VELUX)}:battery_low`), 0);
     assert.equal(fake.lastState(`${device(SIREN)}:battery`), 15);
     assert.equal(fake.lastState(`${device(SIREN)}:battery_low`), 1);
+    // RTS and RTDS devices are one-way: no radio signal.
+    assert.equal(fake.lastState(`${device(LIVING)}:signal`), 98);
+    assert.equal(fake.lastState(`${device(PLUG)}:signal`), 70);
+    assert.equal(fake.lastState(`${device(KITCHEN)}:signal`), undefined);
+    assert.equal(fake.lastState(`${device(DOOR)}:signal`), undefined);
     assert.deepEqual(lastTransport(fake, device(LIVING)), {
       device_external_id: device(LIVING),
       transport: 'local',
@@ -615,7 +627,7 @@ test('screen: closure wins over deployment, like the Home Assistant integration'
   const { fake, stop } = await setup({ create: false });
   try {
     const screen = deviceOf(fake, device(SCREEN));
-    assert.deepEqual(keys(screen), ['state', 'position']);
+    assert.deepEqual(keys(screen), ['state', 'position', 'signal']);
   } finally {
     await stop();
   }

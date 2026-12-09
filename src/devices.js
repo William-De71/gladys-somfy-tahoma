@@ -10,7 +10,8 @@
 //   plug, relay, pool    -> switch: on / off
 //   any device           -> its sensors: temperature, light, humidity,
 //                           opening, motion, smoke, water, battery, low
-//                           battery, CO2, power, energy index
+//                           battery, CO2, power, energy index, radio signal
+//                           (io-homecontrol)
 //
 // External ids: `gladys.externalIds('device', <deviceURL as letters, digits
 // and dashes>)`, the same through the cloud and the local API (the deviceURL
@@ -183,6 +184,21 @@ export const SENSORS = [
     min: 0,
     max: 100000000,
     value: (raw) => (Number.isFinite(raw) && raw >= 0 ? Math.round(raw) / 1000 : null),
+  },
+  {
+    // The radio signal the box received from an io-homecontrol device, as the
+    // box gauges it: `core:RSSILevelState` is 2 x (dBm + 100) clamped to
+    // 0-100 (box firmware, io-devices converter). It is measured at every radio
+    // exchange (command, feedback, refresh). The Gladys signal feature shows
+    // it as antenna bars.
+    key: 'signal',
+    state: STATES.RSSI,
+    category: CATEGORIES.SIGNAL,
+    type: TYPES.SIGNAL.QUALITY,
+    unit: UNITS.PERCENT,
+    min: 0,
+    max: 100,
+    value: (raw) => (Number.isFinite(raw) ? Math.min(100, Math.max(0, Math.round(raw))) : null),
   },
 ];
 

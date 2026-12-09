@@ -245,6 +245,38 @@ test('batteries: a gauge first, then the words, a percentage and a low flag', ()
   assert.ok(battery([], [{ name: 'core:TemperatureState' }]).declared.has('core:TemperatureState'));
 });
 
+test('radio signal: the io level of the box, 0 to 100, cloud strings cast', () => {
+  const radio = (states, definition = []) =>
+    normalizeDevice({
+      deviceURL: 'io://1234-5678-9012/92',
+      label: 'Volet',
+      definition: { uiClass: 'RollerShutter', states: definition, commands: [] },
+      states,
+    });
+  const signalOf = (device) => Object.fromEntries(deviceValues(device)).signal;
+  assert.equal(signalOf(radio([{ name: 'core:RSSILevelState', type: 1, value: 74 }])), 74);
+  assert.equal(signalOf(radio([{ name: 'core:RSSILevelState', type: 2, value: '58.6' }])), 59);
+  assert.equal(signalOf(radio([{ name: 'core:RSSILevelState', type: 2, value: 112 }])), 100);
+  assert.equal(
+    signalOf(radio([{ name: 'core:RSSILevelState', type: 3, value: 'good' }])),
+    undefined,
+  );
+  // Declared without a value yet: the feature exists, no value.
+  const silent = radio([], [{ qualifiedName: 'core:RSSILevelState' }]);
+  assert.deepEqual(
+    buildDevice(gladys, silent, 'fr').features.map((feature) => [
+      feature.external_id.split(':').pop(),
+      feature.name,
+      feature.category,
+      feature.type,
+      feature.min,
+      feature.max,
+    ]),
+    [['signal', 'Signal radio', 'signal', 'integer', 0, 100]],
+  );
+  assert.equal(signalOf(silent), undefined);
+});
+
 test('failures: per device on the cloud, one device on the local API', () => {
   assert.equal(failuresOf({ name: 'ExecutionStateChangedEvent', newState: 'COMPLETED' }), null);
   assert.deepEqual(

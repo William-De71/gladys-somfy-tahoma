@@ -56,6 +56,12 @@ const MESSAGES = {
   feature_co2: { en: 'CO2', fr: 'CO2', de: 'CO2', es: 'CO2' },
   feature_power: { en: 'Power', fr: 'Puissance', de: 'Leistung', es: 'Potencia' },
   feature_energy: { en: 'Energy', fr: 'Énergie', de: 'Energie', es: 'Energía' },
+  feature_signal: {
+    en: 'Radio signal',
+    fr: 'Signal radio',
+    de: 'Funksignal',
+    es: 'Señal de radio',
+  },
 
   // --- Channels and their failures ------------------------------------------------
   channel_local: { en: 'local API', fr: 'API locale', de: 'lokale API', es: 'API local' },

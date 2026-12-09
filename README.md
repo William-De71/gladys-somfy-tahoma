@@ -19,6 +19,7 @@ Your Somfy TaHoma box (TaHoma, TaHoma Switch, Connexoon) in Gladys Assistant: ro
 - **Covers** (state, position, slats, "My"), **lights** (on / off, intensity), **plugs**, **sensors** (temperature, light, humidity, opening, motion, smoke, water leak, battery, CO2, power, energy index).
 - **Pushed states**: the event listener of the box, fetched every 2 s on the local network, every 30 s on the cloud (2 s for a minute after a command); nothing is polled by Gladys.
 - **Three dashboard widgets**: one cover with its buttons and "My" position, the box and its covers at a glance, the TaHoma scenarios with run buttons.
+- **Radio signal** of the io-homecontrol devices, as antenna bars on their page.
 - **Three scene triggers** (a command failed, a device stops or resumes answering, the box is lost or back) and **four scene actions** (run a TaHoma scenario, replayed locally in local mode; send a command such as "My"; set the "My" position; move a cover in discreet mode).
 - English, French, German and Spanish.
 
@@ -85,21 +86,23 @@ sequenceDiagram
 
 ### Devices and features
 
-| TaHoma device (uiClass)                                                                            | Gladys device | Features                                                                                                                               |
-| -------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| RollerShutter, Shutter, SwingingShutter, Screen, ExteriorScreen, Window, Pergola, GarageDoor, Gate | `shutter`     | `state` (−1 close, 0 stop, 1 open), `position` (when reported), `discreet` (low speed switch, when the motor offers it)                |
-| VenetianBlind, ExteriorVenetianBlind, AdjustableSlatsRollerShutter, Pergola with slats             | `shutter`     | `state`, `position`, `tilt`                                                                                                            |
-| Awning                                                                                             | `shutter`     | `state`, `position` (how far out)                                                                                                      |
-| Curtain                                                                                            | `curtain`     | `state`, `position`                                                                                                                    |
-| one-button opener (`cycle`)                                                                        | `shutter`     | `state` only                                                                                                                           |
-| RTS motor                                                                                          | `shutter`     | `state`, no feedback                                                                                                                   |
-| Light                                                                                              | `light`       | `light` (`binary`), `brightness` when dimmable                                                                                         |
-| OnOff, SwimmingPool                                                                                | `switch`      | `switch` (`binary`)                                                                                                                    |
-| any device with these states                                                                       | sensors       | `temperature`, `luminance`, `humidity`, `contact`, `motion`, `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy` (kWh) |
+| TaHoma device (uiClass)                                                                            | Gladys device | Features                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RollerShutter, Shutter, SwingingShutter, Screen, ExteriorScreen, Window, Pergola, GarageDoor, Gate | `shutter`     | `state` (−1 close, 0 stop, 1 open), `position` (when reported), `discreet` (low speed switch, when the motor offers it)                               |
+| VenetianBlind, ExteriorVenetianBlind, AdjustableSlatsRollerShutter, Pergola with slats             | `shutter`     | `state`, `position`, `tilt`                                                                                                                           |
+| Awning                                                                                             | `shutter`     | `state`, `position` (how far out)                                                                                                                     |
+| Curtain                                                                                            | `curtain`     | `state`, `position`                                                                                                                                   |
+| one-button opener (`cycle`)                                                                        | `shutter`     | `state` only                                                                                                                                          |
+| RTS motor                                                                                          | `shutter`     | `state`, no feedback                                                                                                                                  |
+| Light                                                                                              | `light`       | `light` (`binary`), `brightness` when dimmable                                                                                                        |
+| OnOff, SwimmingPool                                                                                | `switch`      | `switch` (`binary`)                                                                                                                                   |
+| any device with these states                                                                       | sensors       | `temperature`, `luminance`, `humidity`, `contact`, `motion`, `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy` (kWh), `signal` (io) |
 
 Positions are 0 % closed to 100 % open, as Gladys counts them; Overkiz counts the closure (`core:ClosureState`, inverted) or the deployment of an awning (`core:DeploymentState`). The reserved values 108 ("My") and 124 (unknown) are not positions. The choice of commands and states per kind of cover follows the [Home Assistant Overkiz integration](https://github.com/home-assistant/core/tree/dev/homeassistant/components/overkiz). External ids: `ext:<selector>:device:<deviceURL with letters, digits and dashes>` (for instance `io-1234-5678-9012-12184029`), the same through both channels; features `…:state`, `…:position`, `…:tilt`, `…:light`, `…:brightness`, `…:switch`, `…:discreet` and the sensor keys.
 
 Batteries: `battery` reads the gauge (`core:BatteryLevelState`) when there is one, otherwise the word of `core:BatteryDiscreteLevelState` (solar Velux covers: good / medium / low / critical) or `core:BatteryState` (full / normal / medium / low / verylow), turned into 100 / 75 / 50 / 15 / 5 %; `battery_low` (1 from low) exists only for these words. Home Assistant shows the word and gladys-overkiz only a low battery flag: the percentages are an estimate (the Somfy app shows 100 % for "good"). A word declared but never filled (wired Velux) gives no battery.
+
+Radio signal: `signal` reads `core:RSSILevelState`, the gauge the box keeps for each io-homecontrol device, 2 × (dBm + 100) clamped to 0-100 %, updated at each radio exchange (command, feedback, refresh). Gladys shows it as antenna bars.
 
 ## Transport
 
