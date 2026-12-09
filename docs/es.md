@@ -63,6 +63,17 @@ cuenta con varias cajas.
 El interruptor **Preferir la conexión local** de Gladys (activado por
 defecto) elige el canal que se prueba primero.
 
+**Consultar los dispositivos en local** (desactivado por defecto): la caja ya
+no vuelve a leer por sí misma el estado de los motores io-homecontrol, así
+que persianas, luces y enchufes pueden quedar erróneos, en Gladys como en la
+aplicación TaHoma. Cada 5 a 60 minutos, a elegir, Gladys pide a la caja que
+los consulte por radio, solo en la red local: las persianas con retorno de
+estado, las luces y los enchufes añadidos a Gladys (no los sensores), 10 por
+ejecución, nunca un dispositivo que se mueve o que recibió una orden hace
+menos de 2 minutos. El botón **Leer estados** del widget Caja TaHoma y una
+búsqueda en la pestaña Descubrir hacen lo mismo en la red local, incluso con
+el ajuste desactivado.
+
 ### Idioma
 
 Gladys no comunica su idioma a la integración al buscar o al ejecutar una
@@ -89,7 +100,8 @@ quiera.
 | Sensores                                                            | Temperatura, luminosidad, humedad, apertura, movimiento, humo, fuga de agua, batería y batería baja, CO2, potencia, índice de energía (kWh) |
 
 Las posiciones indican cuánto está abierto (100 % = abierto), como en todo
-Gladys. La caja envía los cambios: no se consulta nada en bucle.
+Gladys. La caja envía los cambios: no se consulta nada en bucle, salvo si activa
+**Consultar los dispositivos en local**.
 
 Baterías: la mayoría de los dispositivos (persianas Velux solares, sirenas,
 sensores IO) no dan un porcentaje, solo un nivel en palabras. La integración

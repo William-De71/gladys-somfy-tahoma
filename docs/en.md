@@ -63,6 +63,16 @@ account with several boxes.
 The **Prefer the local connection** switch of Gladys (on by default) chooses
 the channel tried first.
 
+**Poll the devices locally** (off by default): the box no longer reads the
+state of the io-homecontrol motors again by itself, so covers, lights and
+plugs can stay wrong, in Gladys as in the TaHoma app. Every 5 to 60 minutes,
+as you choose, Gladys asks the box to poll them by radio, on the local
+network only: the covers with a feedback, the lights and the plugs added to
+Gladys (not the sensors), 10 per execution, never a device moving or given a
+command less than 2 minutes ago. The **Read states** button of the TaHoma box
+widget and a search in the Discover tab do the same on the local network,
+even with the setting off.
+
 ### Language
 
 Gladys does not tell the integration your language when it scans or runs a
@@ -87,7 +97,8 @@ appears, with the name given in the TaHoma app. Add the ones you want.
 | Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery and low battery, CO2, power, energy index (kWh) |
 
 Positions count how open the cover is (100 % = open), like everywhere in
-Gladys. The box pushes the changes: nothing is polled.
+Gladys. The box pushes the changes: nothing is polled, unless you turn on **Poll
+the devices locally**.
 
 Batteries: most devices (solar Velux covers, sirens, IO sensors) do not give
 a percentage, only a level in words. The integration turns it into an

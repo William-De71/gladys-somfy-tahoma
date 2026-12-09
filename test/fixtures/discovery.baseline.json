@@ -340,6 +340,11 @@
       "type": "string"
     },
     {
+      "key": "local_refresh",
+      "type": "select",
+      "values": ["off", "5", "10", "15", "30", "60"]
+    },
+    {
       "key": "language",
       "type": "select",
       "values": ["en", "fr", "de", "es"]

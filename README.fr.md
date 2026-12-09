@@ -17,7 +17,7 @@ Votre box Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) dans Gladys Assistant 
 - **Mode local en un clic** : via le compte TaHoma, le bouton de configuration allume le mode développeur de la box et crée un jeton local nommé « Gladys Assistant ». Un jeton créé dans l’application TaHoma peut aussi être collé.
 - **Découverte** : la box est trouvée par la recherche mDNS de Gladys (`_kizboxdev._tcp`, PIN dans l’enregistrement TXT), une adresse peut être saisie ; chaque appareil connu de la box est proposé dans l’onglet Découverte.
 - **Volets** (état, position, lames, « My »), **lumières** (marche / arrêt, intensité), **prises**, **capteurs** (température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie, CO2, puissance, index d’énergie).
-- **États poussés** : l’écouteur d’événements de la box, relevé toutes les 2 s sur le réseau local, toutes les 30 s sur le cloud (2 s pendant une minute après une commande) ; Gladys n’interroge rien en boucle.
+- **États poussés** : l’écouteur d’événements de la box, relevé toutes les 2 s sur le réseau local, toutes les 30 s sur le cloud (2 s pendant une minute après une commande) ; Gladys n’interroge rien en boucle, sauf le réglage `local_refresh` (désactivé par défaut), qui fait relire par radio les appareils io à intervalle choisi, sur le réseau local seulement.
 - **Trois widgets** : un volet avec ses boutons et sa position « My », la box et ses volets d’un coup d’œil, les scénarios TaHoma avec des boutons pour les lancer.
 - **Trois déclencheurs de scène** (une commande a échoué, un appareil ne répond plus ou à nouveau, la box est perdue ou revenue) et **quatre actions de scène** (lancer un scénario TaHoma, rejoué en local en mode local ; envoyer une commande comme « My » ; définir la position « My » ; déplacer un volet en mode discret).
 - Anglais, français, allemand et espagnol.
@@ -147,15 +147,16 @@ Exemples :
 
 ## Configuration
 
-| Champ         | Type   | Défaut   | Rôle                                                                         |
-| ------------- | ------ | -------- | ---------------------------------------------------------------------------- |
-| `region`      | select | `europe` | région du compte : `europe`, `north_america`, `oceania`                      |
-| `username`    | string | vide     | e-mail de l’application TaHoma                                               |
-| `password`    | secret | vide     | mot de passe de l’application TaHoma                                         |
-| `local_token` | secret | vide     | jeton du mode développeur (inutile avec le bouton ci-dessous)                |
-| `local_host`  | string | vide     | adresse IP de la box (`IP` ou `IP:port`), seulement si mDNS ne la trouve pas |
-| `gateway_pin` | string | vide     | PIN de la box, seulement pour un compte avec plusieurs box                   |
-| `language`    | select | `en`     | langue des noms de fonctionnalités et des erreurs de scène                   |
+| Champ           | Type   | Défaut   | Rôle                                                                                                                                                                                       |
+| --------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `region`        | select | `europe` | région du compte : `europe`, `north_america`, `oceania`                                                                                                                                    |
+| `username`      | string | vide     | e-mail de l’application TaHoma                                                                                                                                                             |
+| `password`      | secret | vide     | mot de passe de l’application TaHoma                                                                                                                                                       |
+| `local_token`   | secret | vide     | jeton du mode développeur (inutile avec le bouton ci-dessous)                                                                                                                              |
+| `local_host`    | string | vide     | adresse IP de la box (`IP` ou `IP:port`), seulement si mDNS ne la trouve pas                                                                                                               |
+| `gateway_pin`   | string | vide     | PIN de la box, seulement pour un compte avec plusieurs box                                                                                                                                 |
+| `local_refresh` | select | `off`    | interroger par radio les appareils io ajoutés à Gladys : `off`, `5`, `10`, `15`, `30`, `60` minutes (API locale seulement ; le bouton **Relire les états** et une recherche le font aussi) |
+| `language`      | select | `en`     | langue des noms de fonctionnalités et des erreurs de scène                                                                                                                                 |
 
 Boutons de la page de configuration : **Tester la connexion** (se reconnecte et indique quel canal répond, pourquoi l’autre ne répond pas, combien d’appareils et de scénarios) et **Activer le mode local** (mode développeur allumé et jeton « Gladys Assistant », via le compte).
 

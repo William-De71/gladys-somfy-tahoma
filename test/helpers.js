@@ -80,6 +80,7 @@ export const FAST_TIMINGS = {
  * @param {boolean} [options.mdns] - The box answers the mDNS scan.
  * @param {object} [options.server] - A running fake Overkiz (restarts).
  * @param {Function} [options.before] - `(server) => void` before the start.
+ * @param {object} [options.timings] - Overrides of FAST_TIMINGS.
  * @returns {Promise<object>} `{ gladys, fake, app, server, logs, storage, stop }`.
  */
 export async function setup({
@@ -91,6 +92,7 @@ export async function setup({
   server: running,
   before,
   devices,
+  timings = {},
 } = {}) {
   const server = running ?? (await startFakeOverkiz({ boxCert }));
   before?.(server);
@@ -113,7 +115,7 @@ export async function setup({
   const app = createApp(gladys, {
     storage,
     logger: { debug: log, info: log, warn: log, error: log },
-    timings: FAST_TIMINGS,
+    timings: { ...FAST_TIMINGS, ...timings },
     factories: {
       cloud: (options) => createCloudClient({ ...options, urls: server.cloudUrls }),
       local: (options) => createLocalClient({ ...options, ca: TEST_CA }),

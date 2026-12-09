@@ -9,6 +9,8 @@
 //               degraded (orange dot) when it is not the preferred one
 //   commands    Gladys features, scene actions, widget buttons -> one
 //               execution on the box (`exec/apply`)
+//   refresh     `local_refresh`: the box reads again by radio the io covers,
+//               lights and plugs added to Gladys (src/box.js)
 //   scenes      failed commands, devices lost and found, box lost and found
 //               -> scene events; TaHoma scenarios and named commands as
 //               scene actions
@@ -33,6 +35,8 @@ import {
   coverOf,
   coverStateOf,
   isMoving,
+  isSwitch,
+  lightOf,
   opennessOf,
   platformIdOf,
   STATES,
@@ -148,6 +152,7 @@ export function createApp(
   const widgetRefresh = new Map();
   const discreetIds = new Set(); // device external ids whose discreet switch is on
   const fromScenes = new Set(); // execution ids started by scene actions
+  const refreshes = new Set(); // execution ids of advancedRefresh (local_refresh)
   const labels = new Map(); // execution id -> label
 
   const states = createStatePublisher(gladys, {
@@ -177,6 +182,15 @@ export function createApp(
     timings,
     factories,
     scan,
+    // What `local_refresh` reads again: the devices added to Gladys whose
+    // state matters (covers with a feedback, lights, plugs), not the
+    // sensors, which report by themselves.
+    refreshTargets: (devices) =>
+      devices.filter(
+        (device) =>
+          created.has(deviceIdOf(device)) &&
+          (coverOf(device)?.feedback || lightOf(device) || isSwitch(device)),
+      ),
     onUpdate: (what, data) => onBoxUpdate(what, data),
   });
   const view = box.state;
@@ -352,7 +366,9 @@ export function createApp(
       labels.set(execId, String(event.label ?? ''));
     }
     const failures = failuresOf(event);
-    if (!failures || fromScenes.has(execId)) {
+    // A device that does not answer a refresh is reported by its
+    // availability, not as a failed command at every round.
+    if (!failures || fromScenes.has(execId) || refreshes.has(execId)) {
       return;
     }
     for (const { url, failure } of failures) {
@@ -435,6 +451,9 @@ export function createApp(
         break;
       case 'scenarios':
         refreshWidgets([WIDGETS.SCENARIOS]);
+        break;
+      case 'refresh':
+        remember(refreshes, data.execId);
         break;
       default:
         break;

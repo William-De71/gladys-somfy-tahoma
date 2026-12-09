@@ -17,7 +17,7 @@ Ihre Somfy-TaHoma-Box (TaHoma, TaHoma Switch, Connexoon) in Gladys Assistant: Ro
 - **Lokaler Modus mit einem Klick**: Über das TaHoma-Konto schaltet die Konfigurationsschaltfläche den Entwicklermodus der Box ein und erstellt ein lokales Token namens „Gladys Assistant“. Ein in der TaHoma-App erstelltes Token kann auch eingefügt werden.
 - **Erkennung**: Die Box wird von der mDNS-Suche von Gladys gefunden (`_kizboxdev._tcp`, PIN im TXT-Eintrag), eine Adresse kann eingegeben werden; jedes Gerät der Box wird im Tab Erkennung angeboten.
 - **Behänge** (Zustand, Position, Lamellen, „My“), **Licht** (ein / aus, Helligkeit), **Steckdosen**, **Sensoren** (Temperatur, Lichtstärke, Luftfeuchtigkeit, Öffnung, Bewegung, Rauch, Wasserleck, Batterie, CO2, Leistung, Energiezähler).
-- **Gemeldete Zustände**: der Ereignis-Listener der Box, alle 2 s im lokalen Netzwerk abgerufen, alle 30 s in der Cloud (2 s für eine Minute nach einem Befehl); Gladys fragt nichts ab.
+- **Gemeldete Zustände**: der Ereignis-Listener der Box, alle 2 s im lokalen Netzwerk abgerufen, alle 30 s in der Cloud (2 s für eine Minute nach einem Befehl); Gladys fragt nichts ab, außer mit der Einstellung `local_refresh` (standardmäßig aus), die die io-Geräte in einem gewählten Abstand per Funk neu lesen lässt, nur im lokalen Netzwerk.
 - **Drei Dashboard-Widgets**: ein Behang mit seinen Tasten und der „My“-Position, die Box und ihre Behänge auf einen Blick, die TaHoma-Szenarien mit Start-Tasten.
 - **Drei Szenen-Auslöser** (ein Befehl ist fehlgeschlagen, ein Gerät antwortet nicht mehr oder wieder, die Box ist weg oder zurück) und **vier Szenen-Aktionen** (TaHoma-Szenario starten, im lokalen Modus lokal wiedergegeben; einen Befehl wie „My“ senden; die „My“-Position festlegen; einen Behang im Leisemodus fahren).
 - Englisch, Französisch, Deutsch und Spanisch.
@@ -147,15 +147,16 @@ Beispiele:
 
 ## Konfiguration
 
-| Feld          | Typ    | Standard | Bedeutung                                                                |
-| ------------- | ------ | -------- | ------------------------------------------------------------------------ |
-| `region`      | select | `europe` | Region des Kontos: `europe`, `north_america`, `oceania`                  |
-| `username`    | string | leer     | E-Mail-Adresse der TaHoma-App                                            |
-| `password`    | secret | leer     | Passwort der TaHoma-App                                                  |
-| `local_token` | secret | leer     | Token des Entwicklermodus (mit der Schaltfläche unten nicht nötig)       |
-| `local_host`  | string | leer     | IP-Adresse der Box (`IP` oder `IP:Port`), nur wenn mDNS sie nicht findet |
-| `gateway_pin` | string | leer     | PIN der Box, nur für ein Konto mit mehreren Boxen                        |
-| `language`    | select | `en`     | Sprache der Funktionsnamen und der Szenen-Fehlermeldungen                |
+| Feld            | Typ    | Standard | Bedeutung                                                                                                                                                                     |
+| --------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `region`        | select | `europe` | Region des Kontos: `europe`, `north_america`, `oceania`                                                                                                                       |
+| `username`      | string | leer     | E-Mail-Adresse der TaHoma-App                                                                                                                                                 |
+| `password`      | secret | leer     | Passwort der TaHoma-App                                                                                                                                                       |
+| `local_token`   | secret | leer     | Token des Entwicklermodus (mit der Schaltfläche unten nicht nötig)                                                                                                            |
+| `local_host`    | string | leer     | IP-Adresse der Box (`IP` oder `IP:Port`), nur wenn mDNS sie nicht findet                                                                                                      |
+| `gateway_pin`   | string | leer     | PIN der Box, nur für ein Konto mit mehreren Boxen                                                                                                                             |
+| `local_refresh` | select | `off`    | die zu Gladys hinzugefügten io-Geräte per Funk abfragen: `off`, `5`, `10`, `15`, `30`, `60` Minuten (nur lokale API; die Taste **Zustände lesen** und eine Suche tun es auch) |
+| `language`      | select | `en`     | Sprache der Funktionsnamen und der Szenen-Fehlermeldungen                                                                                                                     |
 
 Schaltflächen der Konfigurationsseite: **Verbindung testen** (verbindet sich neu und zeigt, welcher Kanal antwortet, warum der andere nicht, wie viele Geräte und Szenarien) und **Lokalen Modus aktivieren** (Entwicklermodus an und Token „Gladys Assistant“, über das Konto).
 

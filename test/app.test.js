@@ -600,6 +600,15 @@ test('widgets: valid contents, My button, scenarios and refresh', async () => {
     assert.equal(executions(server, 'local').at(-1).label, 'Bonjour');
     const refreshed = message(await fake.widgetAction('overview', 'refresh', {}));
     assert.match(refreshed.en, /States read again/);
+    // On the local API the button asks the box to read the io devices again,
+    // except the ones just commanded ("My" to the living room shutter).
+    const read = executions(server, 'local').at(-1);
+    assert.equal(read.label, 'Gladys Assistant (refresh)');
+    assert.equal(
+      read.actions.some((action) => action.deviceURL === LIVING),
+      false,
+    );
+    assert.ok(read.actions.some((action) => action.deviceURL === LAMP));
     // The other box of the account: its scenario is never listed.
     const all = widget(await fake.widgetGet('scenarios', {}));
     const titles = all.components
@@ -875,5 +884,82 @@ test('cover widget: discreet line, and the extra button chosen in the settings',
     );
   } finally {
     await stop();
+  }
+});
+
+const refreshRounds = (server) =>
+  executions(server).filter((item) => item.label === 'Gladys Assistant (refresh)');
+const urlsOf = (round) => round.actions.map((action) => action.deviceURL).sort();
+const GARAGE = 'io://1234-5678-9012/1166863';
+
+test('local_refresh: the box reads the io covers, lights and plugs again, quietly', async () => {
+  const { fake, app, server, stop } = await setup({
+    config: { ...BOTH_CONFIG, local_refresh: '5' },
+    timings: { firstRefreshMs: 30, refreshUnitMs: 40 },
+  });
+  try {
+    await until(() => refreshRounds(server).length > 0);
+    const [round] = refreshRounds(server);
+    assert.equal(round.kind, 'local');
+    // Covers with a feedback, the light and the plug added to Gladys that
+    // take advancedRefresh: not the sensors, the valve, RTS or the solar Velux.
+    assert.deepEqual(urlsOf(round), [LAMP, PLUG, GARAGE, LIVING, WIRED_VELUX, SCREEN].sort());
+    for (const action of round.actions) {
+      assert.deepEqual(action.commands, [{ name: 'advancedRefresh', parameters: ['advanced'] }]);
+    }
+    // A device that does not answer: no command_failed at every round.
+    server.push({
+      name: 'ExecutionStateChangedEvent',
+      execId: round.execId,
+      newState: 'FAILED',
+      failedCommands: [{ deviceURL: LIVING, failureType: 'NONEXEC_OTHER' }],
+    });
+    await settle(app, 150);
+    assert.equal(fake.sceneEvents.filter((event) => event.key === 'command_failed').length, 0);
+    // A moving cover and a light just switched on wait for the next round.
+    server.push(stateEvent(LIVING, [{ name: 'core:MovingState', type: 6, value: true }]));
+    ok(await setValue(fake, device(LAMP), 'light', 1));
+    const seen = refreshRounds(server).length;
+    await until(() => refreshRounds(server).length > seen + 1);
+    const later = refreshRounds(server).at(-1);
+    assert.deepEqual(urlsOf(later), [PLUG, GARAGE, WIRED_VELUX, SCREEN].sort());
+    // Nothing of it through the cloud.
+    assert.equal(
+      refreshRounds(server).some((item) => item.kind === 'cloud'),
+      false,
+    );
+  } finally {
+    await stop();
+  }
+});
+
+test('local_refresh: off by default, never on the cloud, follows the settings', async () => {
+  const timings = { firstRefreshMs: 30, refreshUnitMs: 40 };
+  const off = await setup({ timings });
+  try {
+    await settle(off.app, 300);
+    assert.equal(refreshRounds(off.server).length, 0);
+    // Turned on in the Configuration tab: no reconnection, a round soon.
+    await off.fake.configUpdated({ ...BOTH_CONFIG, local_refresh: '15' });
+    await until(() => refreshRounds(off.server).length > 0);
+    assert.equal(
+      off.server.installation.calls.filter((call) => call.path === 'events/register').length,
+      1,
+    );
+    // Turned off again: no more rounds.
+    await off.fake.configUpdated({ ...BOTH_CONFIG, local_refresh: 'off' });
+    await settle(off.app, 100);
+    const count = refreshRounds(off.server).length;
+    await settle(off.app, 400);
+    assert.equal(refreshRounds(off.server).length, count);
+  } finally {
+    await off.stop();
+  }
+  const cloud = await setup({ config: { ...CLOUD_CONFIG, local_refresh: '5' }, timings });
+  try {
+    await settle(cloud.app, 300);
+    assert.equal(refreshRounds(cloud.server).length, 0);
+  } finally {
+    await cloud.stop();
   }
 });

@@ -7,7 +7,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { ACTIONS } from '../src/app.js';
-import { DEFAULTS, LANGUAGES, normalizeConfig, REGION_KEYS } from '../src/config.js';
+import {
+  DEFAULTS,
+  LANGUAGES,
+  LOCAL_REFRESH_CHOICES,
+  normalizeConfig,
+  REGION_KEYS,
+} from '../src/config.js';
 import { MDNS_SERVICE } from '../src/overkiz/discovery.js';
 import {
   AVAILABILITY_STATES,
@@ -60,6 +66,7 @@ test('configuration: keys, defaults and choices of the code, secrets typed as su
   const fields = byKey(manifest.config_schema);
   assert.deepEqual(values(fields.language), LANGUAGES);
   assert.deepEqual(values(fields.region), REGION_KEYS);
+  assert.deepEqual(values(fields.local_refresh), LOCAL_REFRESH_CHOICES);
   for (const [key, value] of Object.entries(DEFAULTS)) {
     assert.equal(fields[key].default, value, key);
   }

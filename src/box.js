@@ -14,7 +14,16 @@
 //      30 s on the cloud, 2 s for a minute after a command (the same pace as
 //      the Home Assistant integration: the cloud is shared and rate-limited);
 //   3. `GET /setup` again every 10 min (local) / 30 min (cloud), and after a
-//      device is added or removed: a missed event never lasts.
+//      device is added or removed: a missed event never lasts;
+//   4. on the local API only, when the `local_refresh` setting asks for it:
+//      `advancedRefresh` sent to the io devices Gladys shows (`refreshTargets`),
+//      30 s after the connection then at the chosen interval. The boxes no
+//      longer read the io motors again by themselves, so their states (and
+//      the cloud copy of them) go stale; this command makes the box read the
+//      device by radio (main and functional parameters: position, on / off…),
+//      the new values coming back as events. The local API has no
+//      `setup/devices/states/refresh` (cloud only). A device moving or given
+//      a command less than 2 minutes ago waits for the next round.
 // An expired listener (the box rebooted, 10 min without a fetch) is
 // registered again; any other failure drops the channel and reconnects,
 // trying the other one.
@@ -27,7 +36,14 @@
 import { createCloudClient, createLocalClient, PIN_PATTERN } from './overkiz/clients.js';
 import { scanBoxes } from './overkiz/discovery.js';
 import { ERROR_KINDS, OverkizError } from './overkiz/http.js';
-import { applyStates, normalizeDevice, pinOf, STATES } from './overkiz/model.js';
+import {
+  applyStates,
+  hasCommand,
+  isMoving,
+  normalizeDevice,
+  pinOf,
+  STATES,
+} from './overkiz/model.js';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -45,7 +61,17 @@ export const DEFAULT_TIMINGS = {
   preferredProbeMs: 5 * MINUTE,
   scanSpacingMs: 5 * MINUTE,
   scenariosMs: 60 * MINUTE,
+  firstRefreshMs: 30 * SECOND,
+  refreshUnitMs: MINUTE,
+  commandQuietMs: 2 * MINUTE,
 };
+
+// The io command reading a device again; `advanced` reads every parameter
+// marked for a full refresh (box firmware, IOSettingsUtils.advancedRefresh).
+export const REFRESH_COMMAND = { name: 'advancedRefresh', parameters: ['advanced'] };
+export const REFRESH_LABEL = 'Gladys Assistant (refresh)';
+// Devices per execution: one entry in the TaHoma history per 10 devices.
+const REFRESH_BATCH = 10;
 
 export const TOKEN_LABEL = 'Gladys Assistant';
 
@@ -61,8 +87,11 @@ const RESYNC_EVENTS = new Set(['DeviceCreatedEvent', 'DeviceRemovedEvent', 'Devi
  * @param {object} [options.timings] - Overrides of DEFAULT_TIMINGS (tests).
  * @param {object} [options.factories] - `{ cloud(options), local(options) }` (tests).
  * @param {Function} [options.scan] - `() => Promise<{ boxes, error }>` (tests).
+ * @param {Function} [options.refreshTargets] - `(devices) => devices`: the
+ *   devices `local_refresh` may read again (the ones added to Gladys).
  * @param {Function} options.onUpdate - `(what, data)`: 'connection', 'setup',
- *   'states', 'availability', 'execution', 'scenarios', 'gateway'.
+ *   'states', 'availability', 'execution', 'scenarios', 'gateway', 'refresh'
+ *   (`{ execId, devices }`: an execution of advancedRefresh).
  * @returns {object} The box.
  */
 export function createBox({
@@ -73,6 +102,7 @@ export function createBox({
   timings: overrides = {},
   factories = {},
   scan,
+  refreshTargets = () => [],
   onUpdate,
 }) {
   const timings = { ...DEFAULT_TIMINGS, ...overrides };
@@ -95,6 +125,8 @@ export function createBox({
   let scanError = null;
   let scenariosAt = -Infinity;
   let scenariosLoading = null;
+  let refreshAt = Infinity; // next advancedRefresh round (local API only)
+  const commandedAt = new Map(); // deviceURL -> last command sent by Gladys
 
   const box = {
     pin: null,
@@ -288,6 +320,7 @@ export function createBox({
         retryIndex = 0;
         probeAt = now() + timings.preferredProbeMs;
         setTransport(kind, before);
+        planRefresh(timings.firstRefreshMs);
         await persist();
         refreshScenarios().catch(() => {});
         schedule(kind === 'local' ? timings.localFetchMs : timings.fastFetchMs);
@@ -450,6 +483,12 @@ export function createBox({
       if (box.transport !== order()[0] && now() >= probeAt && (await probePreferred())) {
         return;
       }
+      if (box.transport === 'local' && now() >= refreshAt) {
+        planRefresh();
+        await readDevices(channel).catch((error) =>
+          logger.warn(`TaHoma: reading the io devices again failed (${describe(error)})`),
+        );
+      }
       delay = nextFetchDelay();
     } catch (caught) {
       let error = caught;
@@ -477,6 +516,43 @@ export function createBox({
       return;
     }
     schedule(delay);
+  }
+
+  // --- Reading the io devices again (local_refresh) -------------------------------
+
+  const refreshEveryMs = () =>
+    config?.localRefreshMinutes ? config.localRefreshMinutes * timings.refreshUnitMs : null;
+
+  /** The next round in `delay` (the interval by default), never when off. */
+  function planRefresh(delay) {
+    const every = refreshEveryMs();
+    refreshAt = every ? now() + Math.min(delay ?? every, every) : Infinity;
+  }
+
+  /**
+   * @description Ask the box to read the io devices again by radio.
+   * @param {object} client - Local client.
+   * @returns {Promise<number>} How many devices were asked.
+   */
+  async function readDevices(client) {
+    const devices = refreshTargets([...box.devices.values()]).filter(
+      (device) =>
+        hasCommand(device, REFRESH_COMMAND.name) &&
+        !isMoving(device) &&
+        now() - (commandedAt.get(device.url) ?? -Infinity) >= timings.commandQuietMs,
+    );
+    for (let index = 0; index < devices.length; index += REFRESH_BATCH) {
+      const batch = devices.slice(index, index + REFRESH_BATCH);
+      const execId = await client.apply(
+        batch.map((device) => ({ deviceURL: device.url, commands: [REFRESH_COMMAND] })),
+        REFRESH_LABEL,
+      );
+      notify('refresh', { execId, devices: batch.length });
+    }
+    if (devices.length > 0) {
+      logger.debug(`TaHoma: asked the box to read ${devices.length} io device(s) again`);
+    }
+    return devices.length;
   }
 
   // --- Scenarios -------------------------------------------------------------------
@@ -598,6 +674,8 @@ export function createBox({
         retryIndex = 0;
         channel = null;
         await connect();
+      } else if (changes.refresh) {
+        planRefresh(timings.firstRefreshMs);
       }
     },
 
@@ -609,7 +687,12 @@ export function createBox({
      * @param {string} label - Label of the execution (TaHoma history).
      * @returns {Promise<string>} The execution id.
      */
-    execute: (actions, label) => onChannel((client) => client.apply(actions, label)),
+    execute: (actions, label) => {
+      for (const action of actions) {
+        commandedAt.set(action.deviceURL, now());
+      }
+      return onChannel((client) => client.apply(actions, label));
+    },
 
     /**
      * @description Run a TaHoma scenario: on the cloud by its id, on the local
@@ -617,20 +700,31 @@ export function createBox({
      * @param {object} scenario - `{ oid, label, actions }`.
      * @returns {Promise<string>} The execution id.
      */
-    runScenario: (scenario) =>
-      onChannel((client) =>
+    runScenario: (scenario) => {
+      for (const action of scenario.actions ?? []) {
+        commandedAt.set(action.deviceURL, now());
+      }
+      return onChannel((client) =>
         client.transport === 'cloud'
           ? client.runScenario(scenario.oid)
           : client.apply(scenario.actions, scenario.label),
-      ),
+      );
+    },
 
     refreshScenarios,
 
-    /** Ask the box to read the states again (cloud), or read the setup again. */
+    /**
+     * Ask the box to read the states again (cloud: every device, local: the
+     * io devices of `refreshTargets`), and read the setup again.
+     */
     async refresh() {
       await onChannel(async (client) => {
         if (client.transport === 'cloud') {
           await client.refreshStates().catch(() => {});
+        } else {
+          await readDevices(client).catch((error) =>
+            logger.warn(`TaHoma: reading the io devices again failed (${describe(error)})`),
+          );
         }
         loadSetup(await client.getSetup());
       });

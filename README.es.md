@@ -17,7 +17,7 @@ Su caja Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) en Gladys Assistant: per
 - **Modo local en un clic**: a través de la cuenta TaHoma, el botón de configuración enciende el modo desarrollador de la caja y crea un token local llamado «Gladys Assistant». También se puede pegar un token creado en la aplicación TaHoma.
 - **Descubrimiento**: la caja se encuentra con la búsqueda mDNS de Gladys (`_kizboxdev._tcp`, PIN en el registro TXT), se puede escribir una dirección; cada dispositivo de la caja se ofrece en la pestaña Descubrir.
 - **Persianas** (estado, posición, lamas, «My»), **luces** (encendido / apagado, intensidad), **enchufes**, **sensores** (temperatura, luminosidad, humedad, apertura, movimiento, humo, fuga de agua, batería, CO2, potencia, índice de energía).
-- **Estados enviados por la caja**: el receptor de eventos de la caja, consultado cada 2 s en la red local, cada 30 s en la nube (2 s durante un minuto tras una orden); Gladys no consulta nada en bucle.
+- **Estados enviados por la caja**: el receptor de eventos de la caja, consultado cada 2 s en la red local, cada 30 s en la nube (2 s durante un minuto tras una orden); Gladys no consulta nada en bucle, salvo con el ajuste `local_refresh` (desactivado por defecto), que hace releer por radio los dispositivos io a un intervalo elegido, solo en la red local.
 - **Tres widgets**: una persiana con sus botones y su posición «My», la caja y sus persianas de un vistazo, los escenarios TaHoma con botones para ejecutarlos.
 - **Tres disparadores de escena** (una orden ha fallado, un dispositivo deja de responder o vuelve a hacerlo, la caja se pierde o vuelve) y **cuatro acciones de escena** (ejecutar un escenario TaHoma, repetido en local en modo local; enviar una orden como «My»; definir la posición «My»; mover una persiana en modo discreto).
 - Inglés, francés, alemán y español.
@@ -147,15 +147,16 @@ Ejemplos:
 
 ## Configuración
 
-| Campo         | Tipo   | Por defecto | Significado                                                                |
-| ------------- | ------ | ----------- | -------------------------------------------------------------------------- |
-| `region`      | select | `europe`    | región de la cuenta: `europe`, `north_america`, `oceania`                  |
-| `username`    | string | vacío       | correo de la aplicación TaHoma                                             |
-| `password`    | secret | vacío       | contraseña de la aplicación TaHoma                                         |
-| `local_token` | secret | vacío       | token del modo desarrollador (innecesario con el botón de abajo)           |
-| `local_host`  | string | vacío       | dirección IP de la caja (`IP` o `IP:puerto`), solo si mDNS no la encuentra |
-| `gateway_pin` | string | vacío       | PIN de la caja, solo para una cuenta con varias cajas                      |
-| `language`    | select | `en`        | idioma de los nombres de las funciones y de los errores de escena          |
+| Campo           | Tipo   | Por defecto | Significado                                                                                                                                                                       |
+| --------------- | ------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `region`        | select | `europe`    | región de la cuenta: `europe`, `north_america`, `oceania`                                                                                                                         |
+| `username`      | string | vacío       | correo de la aplicación TaHoma                                                                                                                                                    |
+| `password`      | secret | vacío       | contraseña de la aplicación TaHoma                                                                                                                                                |
+| `local_token`   | secret | vacío       | token del modo desarrollador (innecesario con el botón de abajo)                                                                                                                  |
+| `local_host`    | string | vacío       | dirección IP de la caja (`IP` o `IP:puerto`), solo si mDNS no la encuentra                                                                                                        |
+| `gateway_pin`   | string | vacío       | PIN de la caja, solo para una cuenta con varias cajas                                                                                                                             |
+| `local_refresh` | select | `off`       | consultar por radio los dispositivos io añadidos a Gladys: `off`, `5`, `10`, `15`, `30`, `60` minutos (solo API local; el botón **Leer estados** y una búsqueda también lo hacen) |
+| `language`      | select | `en`        | idioma de los nombres de las funciones y de los errores de escena                                                                                                                 |
 
 Botones de la página de configuración: **Probar la conexión** (se vuelve a conectar e indica qué canal responde, por qué el otro no, cuántos dispositivos y escenarios) y **Activar el modo local** (modo desarrollador encendido y token «Gladys Assistant», a través de la cuenta).
 
