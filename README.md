@@ -160,6 +160,8 @@ Examples:
 
 Buttons of the configuration page: **Test the connection** (connects again and tells which channel answers, why the other one does not, how many devices and scenarios) and **Enable the local mode** (Developer Mode on and a "Gladys Assistant" token, through the account).
 
+With `local_refresh`, each poll writes a line in the logs of the integration: `TaHoma: periodic local read (every 5 min): the box reads 3 io device(s) by radio: …`, then, if any, how many devices are left for the next round (moving or commanded less than 2 minutes ago).
+
 ## Usage
 
 1. Install the integration, type the TaHoma account and save.

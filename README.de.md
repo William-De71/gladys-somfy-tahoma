@@ -160,6 +160,8 @@ Beispiele:
 
 Schaltflächen der Konfigurationsseite: **Verbindung testen** (verbindet sich neu und zeigt, welcher Kanal antwortet, warum der andere nicht, wie viele Geräte und Szenarien) und **Lokalen Modus aktivieren** (Entwicklermodus an und Token „Gladys Assistant“, über das Konto).
 
+Mit `local_refresh` schreibt jede Abfrage eine Zeile in die Logs der Integration: `TaHoma: periodic local read (every 5 min): the box reads 3 io device(s) by radio: …`, dann, falls vorhanden, wie viele Geräte auf die nächste Runde warten (in Bewegung oder vor weniger als 2 Minuten gesteuert).
+
 ## Verwendung
 
 1. Installieren Sie die Integration, geben Sie das TaHoma-Konto ein und speichern Sie.

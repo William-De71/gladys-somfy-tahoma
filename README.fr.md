@@ -160,6 +160,8 @@ Exemples :
 
 Boutons de la page de configuration : **Tester la connexion** (se reconnecte et indique quel canal répond, pourquoi l’autre ne répond pas, combien d’appareils et de scénarios) et **Activer le mode local** (mode développeur allumé et jeton « Gladys Assistant », via le compte).
 
+Avec `local_refresh`, chaque interrogation écrit une ligne dans les journaux de l’intégration : `TaHoma: periodic local read (every 5 min): the box reads 3 io device(s) by radio: …`, puis, s’il y en a, le nombre d’appareils remis au tour suivant (en mouvement ou commandés il y a moins de 2 minutes).
+
 ## Utilisation
 
 1. Installez l’intégration, saisissez le compte TaHoma et enregistrez.

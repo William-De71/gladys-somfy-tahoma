@@ -71,7 +71,9 @@ network only: the covers with a feedback, the lights and the plugs added to
 Gladys (not the sensors), 10 per execution, never a device moving or given a
 command less than 2 minutes ago. The **Read states** button of the TaHoma box
 widget and a search in the Discover tab do the same on the local network,
-even with the setting off.
+even with the setting off. Each poll writes a line in the logs of the
+integration: what started it, the devices read and how many are left for
+the next round.
 
 ### Language
 

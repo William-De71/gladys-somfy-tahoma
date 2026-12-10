@@ -561,7 +561,7 @@ test('typed address with a port: no scan needed', async () => {
 });
 
 test('widgets: valid contents, My button, scenarios and refresh', async () => {
-  const { fake, server, stop } = await setup();
+  const { fake, server, logs, stop } = await setup();
   try {
     for (const [key, settings] of [
       ['cover', { device: device(LIVING) }],
@@ -609,6 +609,11 @@ test('widgets: valid contents, My button, scenarios and refresh', async () => {
       false,
     );
     assert.ok(read.actions.some((action) => action.deviceURL === LAMP));
+    assert.ok(
+      logs.some((line) =>
+        /^TaHoma: local read asked \(Read states or scan\): .*; 1 skipped/.test(line),
+      ),
+    );
     // The other box of the account: its scenario is never listed.
     const all = widget(await fake.widgetGet('scenarios', {}));
     const titles = all.components
@@ -893,7 +898,7 @@ const urlsOf = (round) => round.actions.map((action) => action.deviceURL).sort()
 const GARAGE = 'io://1234-5678-9012/1166863';
 
 test('local_refresh: the box reads the io covers, lights and plugs again, quietly', async () => {
-  const { fake, app, server, stop } = await setup({
+  const { fake, app, server, logs, stop } = await setup({
     config: { ...BOTH_CONFIG, local_refresh: '5' },
     timings: { firstRefreshMs: 30, refreshUnitMs: 40 },
   });
@@ -923,6 +928,21 @@ test('local_refresh: the box reads the io covers, lights and plugs again, quietl
     await until(() => refreshRounds(server).length > seen + 1);
     const later = refreshRounds(server).at(-1);
     assert.deepEqual(urlsOf(later), [PLUG, GARAGE, WIRED_VELUX, SCREEN].sort());
+    // Every round says in the logs what the box reads, and what waits.
+    assert.ok(
+      logs.some((line) =>
+        /^TaHoma: periodic local read \(every 5 min\): the box reads 6 io device\(s\) by radio: .*Porte de garage/.test(
+          line,
+        ),
+      ),
+    );
+    assert.ok(
+      logs.some((line) =>
+        /^TaHoma: periodic local read \(every 5 min\): the box reads 4 io device\(s\) by radio: .*; 2 skipped, moving or commanded/.test(
+          line,
+        ),
+      ),
+    );
     // Nothing of it through the cloud.
     assert.equal(
       refreshRounds(server).some((item) => item.kind === 'cloud'),

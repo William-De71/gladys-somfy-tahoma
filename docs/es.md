@@ -72,7 +72,9 @@ estado, las luces y los enchufes añadidos a Gladys (no los sensores), 10 por
 ejecución, nunca un dispositivo que se mueve o que recibió una orden hace
 menos de 2 minutos. El botón **Leer estados** del widget Caja TaHoma y una
 búsqueda en la pestaña Descubrir hacen lo mismo en la red local, incluso con
-el ajuste desactivado.
+el ajuste desactivado. Cada consulta escribe una línea en los registros de
+la integración: qué la lanzó, los dispositivos leídos y cuántos esperan a la
+siguiente ronda.
 
 ### Idioma
 

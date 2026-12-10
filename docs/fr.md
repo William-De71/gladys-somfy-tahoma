@@ -74,7 +74,9 @@ d’état, les lumières et les prises ajoutés à Gladys (pas les capteurs), 10
 par exécution, jamais un appareil qui bouge ou qui a reçu une commande il y a
 moins de 2 minutes. Le bouton **Relire les états** du widget Box TaHoma et
 une recherche dans l’onglet Découverte font de même sur le réseau local, même
-avec le réglage désactivé.
+avec le réglage désactivé. Chaque interrogation écrit une ligne dans les
+journaux de l’intégration : ce qui l’a lancée, les appareils lus et combien sont
+remis au tour suivant.
 
 ### Langue
 

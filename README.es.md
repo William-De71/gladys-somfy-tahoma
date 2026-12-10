@@ -160,6 +160,8 @@ Ejemplos:
 
 Botones de la página de configuración: **Probar la conexión** (se vuelve a conectar e indica qué canal responde, por qué el otro no, cuántos dispositivos y escenarios) y **Activar el modo local** (modo desarrollador encendido y token «Gladys Assistant», a través de la cuenta).
 
+Con `local_refresh`, cada consulta escribe una línea en los registros de la integración: `TaHoma: periodic local read (every 5 min): the box reads 3 io device(s) by radio: …`, y luego, si los hay, cuántos dispositivos esperan a la siguiente ronda (en movimiento o con una orden hace menos de 2 minutos).
+
 ## Uso
 
 1. Instale la integración, escriba la cuenta TaHoma y guarde.

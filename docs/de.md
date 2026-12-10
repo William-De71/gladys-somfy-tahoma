@@ -75,7 +75,9 @@ lokalen Netzwerk: die Behänge mit Rückmeldung, Licht und Steckdosen, die zu
 Gladys hinzugefügt wurden (nicht die Sensoren), 10 pro Ausführung, nie ein
 Gerät, das fährt oder vor weniger als 2 Minuten einen Befehl bekam. Die Taste
 **Zustände lesen** des Widgets TaHoma-Box und eine Suche im Tab Erkennung tun
-dasselbe im lokalen Netzwerk, auch wenn die Einstellung aus ist.
+dasselbe im lokalen Netzwerk, auch wenn die Einstellung aus ist. Jede Abfrage
+schreibt eine Zeile in die Logs der Integration: was sie ausgelöst hat, die
+gelesenen Geräte und wie viele auf die nächste Runde warten.
 
 ### Sprache
 

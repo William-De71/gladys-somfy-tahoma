@@ -485,7 +485,7 @@ export function createBox({
       }
       if (box.transport === 'local' && now() >= refreshAt) {
         planRefresh();
-        await readDevices(channel).catch((error) =>
+        await readDevices(channel, 'periodic').catch((error) =>
           logger.warn(`TaHoma: reading the io devices again failed (${describe(error)})`),
         );
       }
@@ -530,14 +530,19 @@ export function createBox({
   }
 
   /**
-   * @description Ask the box to read the io devices again by radio.
+   * @description Ask the box to read the io devices again by radio, and say
+   * so in the logs: the user checks there that the rounds run.
    * @param {object} client - Local client.
+   * @param {'periodic'|'asked'} why - A `local_refresh` round, or the user's
+   * "Read states" button or scan.
    * @returns {Promise<number>} How many devices were asked.
    */
-  async function readDevices(client) {
-    const devices = refreshTargets([...box.devices.values()]).filter(
+  async function readDevices(client, why) {
+    const able = refreshTargets([...box.devices.values()]).filter((device) =>
+      hasCommand(device, REFRESH_COMMAND.name),
+    );
+    const devices = able.filter(
       (device) =>
-        hasCommand(device, REFRESH_COMMAND.name) &&
         !isMoving(device) &&
         now() - (commandedAt.get(device.url) ?? -Infinity) >= timings.commandQuietMs,
     );
@@ -549,9 +554,20 @@ export function createBox({
       );
       notify('refresh', { execId, devices: batch.length });
     }
-    if (devices.length > 0) {
-      logger.debug(`TaHoma: asked the box to read ${devices.length} io device(s) again`);
-    }
+    const round =
+      why === 'periodic'
+        ? `periodic local read (every ${config.localRefreshMinutes} min)`
+        : 'local read asked (Read states or scan)';
+    const asked =
+      devices.length > 0
+        ? `the box reads ${devices.length} io device(s) by radio: ${devices.map((device) => device.label).join(', ')}`
+        : 'no io device to read';
+    const skipped = able.length - devices.length;
+    const waiting =
+      skipped > 0
+        ? `; ${skipped} skipped, moving or commanded less than ${Math.round(timings.commandQuietMs / MINUTE)} min ago`
+        : '';
+    logger.info(`TaHoma: ${round}: ${asked}${waiting}`);
     return devices.length;
   }
 
@@ -722,7 +738,7 @@ export function createBox({
         if (client.transport === 'cloud') {
           await client.refreshStates().catch(() => {});
         } else {
-          await readDevices(client).catch((error) =>
+          await readDevices(client, 'asked').catch((error) =>
             logger.warn(`TaHoma: reading the io devices again failed (${describe(error)})`),
           );
         }
