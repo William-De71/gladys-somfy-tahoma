@@ -634,6 +634,14 @@ export function createApp(
             reason: reasonOf(view.failures.local, 'local'),
           });
     } catch (error) {
+      // The token in use already reaches the box: local mode is on, whatever
+      // the account said. Not a failure.
+      if (view.transport === 'local') {
+        const pin = view.pin ?? '?';
+        return error.code === 'NO_ACCOUNT'
+          ? t('enableLocalAlready', { pin })
+          : t('enableLocalAlreadyNoToken', { pin, reason: reasonOf(error, 'cloud') });
+      }
       if (error.code === 'NO_ACCOUNT') {
         throw new ActionFailure(t('enableLocalNoAccount'));
       }

@@ -406,7 +406,7 @@ test('enable_local: Developer Mode and token through the cloud, then local', asy
 });
 
 test('enable_local without an account: refused, says what to do', async () => {
-  const { fake, stop } = await setup({ config: LOCAL_CONFIG });
+  const { fake, stop } = await setup({ config: { language: 'fr' }, create: false });
   try {
     const ack = await fake.action('enable_local');
     assert.equal(ack.success, false);
@@ -414,6 +414,35 @@ test('enable_local without an account: refused, says what to do', async () => {
     assert.match(ack.error.fr, /Saisissez et enregistrez d’abord votre compte TaHoma/);
   } finally {
     await stop();
+  }
+});
+
+test('enable_local while the token in use reaches the box: local mode already on', async () => {
+  const pasted = await setup({ config: LOCAL_CONFIG, create: false });
+  try {
+    await settle(pasted.app);
+    const reply = message(await pasted.fake.action('enable_local'));
+    assert.equal(
+      reply.fr,
+      'Mode local déjà actif : Gladys parle à la box 1234-5678-9012 sur le réseau local avec le jeton actuel.',
+    );
+  } finally {
+    await pasted.stop();
+  }
+  const refused = await setup({
+    config: { ...BOTH_CONFIG, password: 'nope' },
+    create: false,
+  });
+  try {
+    await settle(refused.app);
+    const reply = message(await refused.fake.action('enable_local'));
+    assert.match(
+      reply.fr,
+      /^Mode local déjà actif : .* Aucun nouveau jeton créé : Somfy a refusé l’e-mail ou le mot de passe\.$/,
+    );
+    assert.deepEqual(refused.server.installation.localTokens, []);
+  } finally {
+    await refused.stop();
   }
 });
 

@@ -106,6 +106,8 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
 - **Configuration buttons**: a button that did not do its job throws an
   `ActionFailure` with the multi-language message (Gladys shows it in red, in
   the user's language); a returned message is shown in green, as a success.
+  Enable the local mode while the token in use already reaches the box is a
+  success ("already on"), whatever the account answered.
 - **Secrets**: password and local token are `secret` fields; the cloud tokens
   stay in memory; nothing secret is ever logged.
 - **Scene events**: one per transition; `command_failed` never for an
