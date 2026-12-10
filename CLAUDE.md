@@ -103,6 +103,9 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
   (2 s for a minute after a command), a minute of pause on a rate limit, 30
   minutes on refused credentials. Local: fetch every 2 s (Somfy: "once every
   second at most"), setup every 10 minutes.
+- **Configuration buttons**: a button that did not do its job throws an
+  `ActionFailure` with the multi-language message (Gladys shows it in red, in
+  the user's language); a returned message is shown in green, as a success.
 - **Secrets**: password and local token are `secret` fields; the cloud tokens
   stay in memory; nothing secret is ever logged.
 - **Scene events**: one per transition; `command_failed` never for an

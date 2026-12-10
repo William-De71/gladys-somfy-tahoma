@@ -65,6 +65,23 @@ const MAX_TRACKED = 200;
 const yes = (value) => value === true || value === 'true' || value === 1 || value === '1';
 
 /**
+ * A configuration button that did not do its job: Gladys shows the message in
+ * red, in the user's language. The SDK sends `error.message` as it is and the
+ * core passes a multi-language object to the Configuration screen; a returned
+ * message would be shown in green, as a success.
+ */
+class ActionFailure extends Error {
+  /**
+   * @param {{en: string, fr: string, de: string, es: string}} message - Multi-language message.
+   */
+  constructor(message) {
+    super(message.en);
+    this.name = 'ActionFailure';
+    this.message = message;
+  }
+}
+
+/**
  * @description The reason of a channel failure, in words.
  * @param {object|null} error - OverkizError.
  * @param {'local'|'cloud'} kind - Channel.
@@ -585,7 +602,7 @@ export function createApp(
 
   gladys.onAction(ACTIONS.TEST, async () => {
     if (!configured()) {
-      return t('statusNotConfigured');
+      throw new ActionFailure(t('statusNotConfigured'));
     }
     await box.connect();
     if (box.cloudConfigured()) {
@@ -599,6 +616,9 @@ export function createApp(
         ? ` ${text('testScenarios', language, { count: view.scenarios.length })}`
         : '';
       message[language] = `${status.message[language]}${extra}`;
+    }
+    if (!status.connected) {
+      throw new ActionFailure(truncateAll(message, MAX_MESSAGE));
     }
     return truncateAll(message, MAX_MESSAGE);
   });
@@ -615,12 +635,12 @@ export function createApp(
           });
     } catch (error) {
       if (error.code === 'NO_ACCOUNT') {
-        return t('enableLocalNoAccount');
+        throw new ActionFailure(t('enableLocalNoAccount'));
       }
       if (error.code === 'NO_BOX') {
-        return t('enableLocalNoBox');
+        throw new ActionFailure(t('enableLocalNoBox'));
       }
-      return t('enableLocalFailed', { reason: reasonOf(error, 'cloud') });
+      throw new ActionFailure(t('enableLocalFailed', { reason: reasonOf(error, 'cloud') }));
     }
   });
 
