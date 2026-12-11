@@ -334,7 +334,11 @@ export function buildOverviewWidget({ covers: all, box, names = '' }) {
   } else if (covers.length === 0) {
     components.push({ type: 'text', text: t('widgetNoCoverNamed'), variant: 'caption' });
   } else {
-    const open = covers.filter((view) => view.reachable && view.state === 1).length;
+    // Open = not closed, fully or partly (a position in between, a pedestrian
+    // opening), as for the order of the cards. Unknown or silent: not counted.
+    const open = covers.filter(
+      (view) => view.reachable && (view.state === 1 || view.state === 0),
+    ).length;
     components.push({
       type: 'text',
       text: t('widgetSummary', { open, total: covers.length }),
