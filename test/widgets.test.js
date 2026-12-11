@@ -83,8 +83,8 @@ test('overview: past 8, the 7 that matter most, in order, and the others named',
   );
   assert.equal(items[7].title.fr, '+ 3 autre(s) volet(s)');
   assert.equal(items[7].subtitle, 'Chambre haut rue, Velux centre, Velux ouest');
-  // The summary still counts every cover.
-  assert.equal(caption(content).fr, '5 ouvert(s) sur 10');
+  // The summary still counts every cover, the partly open Velux included.
+  assert.equal(caption(content).fr, '6 ouvert(s) sur 10');
 });
 
 test('overview: moving and not answering before closed', () => {
@@ -102,6 +102,20 @@ test('overview: moving and not answering before closed', () => {
     hidden.map((view) => view.name),
     ['Fermé 6', 'Fermé 7', 'Fermé 8'],
   );
+});
+
+test('overview: a partly open cover is open, an unknown or silent one is not', () => {
+  const covers = [
+    cover('Fermé', -1),
+    cover('Ouvert', 1),
+    cover('Entrouvert', 0, { position: 18 }),
+    cover('Piéton', 0, { position: null }),
+    cover('Sans retour', null, { position: null }),
+    cover('Muet', 0, { reachable: false }),
+  ];
+  const content = buildOverviewWidget({ covers, box });
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.equal(caption(content).fr, '3 ouvert(s) sur 6');
 });
 
 test('overview: the names setting picks and orders the covers', () => {
