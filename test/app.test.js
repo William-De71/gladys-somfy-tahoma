@@ -652,7 +652,10 @@ test('discovery update: the transport badge comes back, the battery shows in the
         .find((item) => item.type === 'status')
         .items.map((item) => [item.label.fr, item.value, item.color]);
     const solar = widget(await fake.widgetGet('cover', { settings: { device: device(VELUX) } }));
-    assert.deepEqual(status(solar).at(-1), ['Batterie', '50 %', 'success']);
+    assert.deepEqual(status(solar).at(-2), ['Batterie', '50 %', 'success']);
+    // The radio signal comes last, coloured by the steps of the box.
+    const [label, value, color] = status(solar).at(-1);
+    assert.deepEqual([label, value.fr, color], ['Signal radio', 'Fort (82 %)', 'success']);
     const wired = widget(
       await fake.widgetGet('cover', { settings: { device: device(WIRED_VELUX) } }),
     );
@@ -660,6 +663,35 @@ test('discovery update: the transport badge comes back, the battery shows in the
       status(wired).some(([label]) => label === 'Batterie'),
       false,
     );
+  } finally {
+    await stop();
+  }
+});
+
+test('radio signal in the logs: every io device once, then the changes of strength', async () => {
+  const { app, server, logs, stop } = await setup();
+  try {
+    await settle(app);
+    const summaries = logs.filter((line) => line.includes('radio signal of the io devices'));
+    assert.equal(summaries.length, 1);
+    assert.match(
+      summaries[0],
+      /^TaHoma: radio signal of the io devices: Capteur soleil 44%, Velux bureau 58%, Prise piscine 70%, Porte de garage 80%, Velux salon 82%, /,
+    );
+    const changes = () => logs.filter((line) => line.startsWith('TaHoma: radio signal of Volet'));
+    const signal = (value) =>
+      server.push(stateEvent(LIVING, [{ name: 'core:RSSILevelState', type: 2, value }]));
+    signal(50);
+    await until(() => changes().length === 1);
+    assert.equal(changes()[0], 'TaHoma: radio signal of Volet séjour: 98% -> 50%');
+    // Within the same strength: nothing; the next change starts from 50%.
+    signal(45);
+    signal(20);
+    await until(() => changes().length === 2);
+    assert.equal(changes()[1], 'TaHoma: radio signal of Volet séjour: 50% -> 20%');
+    signal(90);
+    await until(() => changes().length === 3);
+    assert.equal(changes()[2], 'TaHoma: radio signal of Volet séjour: 20% -> 90%');
   } finally {
     await stop();
   }

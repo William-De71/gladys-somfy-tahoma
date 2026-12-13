@@ -19,7 +19,7 @@ Su caja Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) en Gladys Assistant: per
 - **Persianas** (estado, posición, lamas, «My»), **luces** (encendido / apagado, intensidad), **enchufes**, **sensores** (temperatura, luminosidad, humedad, apertura, movimiento, humo, fuga de agua, batería, CO2, potencia, índice de energía).
 - **Estados enviados por la caja**: el receptor de eventos de la caja, consultado cada 2 s en la red local, cada 30 s en la nube (2 s durante un minuto tras una orden); Gladys no consulta nada en bucle.
 - **Tres widgets**: una persiana con sus botones y su posición «My», la caja y sus persianas de un vistazo, los escenarios TaHoma con botones para ejecutarlos.
-- **Señal de radio** de los dispositivos io-homecontrol, en barras de antena en su página.
+- **Señal de radio** de los dispositivos io-homecontrol, en barras de antena en su página, en verde, naranja o rojo en el widget de persiana, y en los registros.
 - **Tres disparadores de escena** (una orden ha fallado, un dispositivo deja de responder o vuelve a hacerlo, la caja se pierde o vuelve) y **cuatro acciones de escena** (ejecutar un escenario TaHoma, repetido en local en modo local; enviar una orden como «My»; definir la posición «My»; mover una persiana en modo discreto).
 - Inglés, francés, alemán y español.
 
@@ -110,9 +110,9 @@ Señal de radio: `signal` lee `core:RSSILevelState`, el indicador que la caja ma
 
 ## Widgets
 
-![El widget «Persiana TaHoma» de la persiana del salón (indicador al 65 %, estado, posición «My», botones Abrir, Parar, My, Cerrar), la vista «Caja TaHoma» de seis persianas y la caja en la red local, y el widget «Escenarios TaHoma» con cuatro botones (ilustración generada, no una captura de pantalla)](docs/assets/widgets.es.png)
+![El widget «Persiana TaHoma» de la persiana del salón (indicador al 65 %, estado, posición «My», modo discreto, señal de radio, botones Abrir, Parar, My, Cerrar), la vista «Caja TaHoma» de siete persianas y la caja en la red local, y el widget «Escenarios TaHoma» con cuatro botones (ilustración generada, no una captura de pantalla)](docs/assets/widgets.es.png)
 
-- **Persiana TaHoma** (`cover`, ajuste: una persiana): indicador en directo de la posición, estado, lamas, posición «My», batería (persianas solares) y los botones **Abrir**, **Parar**, **My** (la posición favorita guardada en el motor) y **Cerrar**, una línea «Modo discreto» y un botón **Discreto: sí / no** que cambia el interruptor de la persiana (ajuste `button`: `my` o `discreet`, el botón mostrado cuando la persiana tiene los dos); un motor de un solo botón muestra un solo botón.
+- **Persiana TaHoma** (`cover`, ajuste: una persiana): indicador en directo de la posición, estado, lamas, posición «My», batería (persianas solares), señal de radio (motores io: «Fuerte» en verde desde 60 %, «Media» en naranja desde 30 %, «Débil» en rojo por debajo, mantenida cuando la persiana no responde) y los botones **Abrir**, **Parar**, **My** (la posición favorita guardada en el motor) y **Cerrar**, una línea «Modo discreto» y un botón **Discreto: sí / no** que cambia el interruptor de la persiana (ajuste `button`: `my` o `discreet`, el botón mostrado cuando la persiana tiene los dos); un motor de un solo botón muestra un solo botón.
 - **Caja TaHoma** (`overview`): las persianas añadidas a Gladys con su estado y posición, el canal en uso, el firmware, los dispositivos que no responden y un botón **Leer estados**. Con más de ocho persianas se muestran siete (primero las que se mueven, están abiertas o no responden) y una última tarjeta «+ N persiana(s) más» nombra las demás. Ajuste `names`: las persianas mostradas, nombres separados por comas, en ese orden.
 - **Escenarios TaHoma** (`scenarios`, ajuste: nombres separados por comas): los escenarios TaHoma y botones para ejecutar hasta cuatro.
 
@@ -238,7 +238,7 @@ flowchart LR
 - **«Caja no encontrada en la red local»**: escriba su dirección IP y compruebe que el modo desarrollador sigue activo.
 - **«La caja rechazó el token local»**: pulse de nuevo **Activar el modo local** o pegue un token nuevo.
 - **«Gladys rechazó la búsqueda en la red»**: reinstale la integración aceptando su descubrimiento de red, o escriba la dirección de la caja.
-- Registros: la pestaña Logs de la integración; `DEBUG=gladys-integration-sdk` para el detalle del SDK.
+- Registros: la pestaña Logs de la integración (la señal de radio de cada dispositivo io en la primera lectura, luego en cada cambio de fuerza: `TaHoma: radio signal of Velux bureau: 98% -> 50%`); `DEBUG=gladys-integration-sdk` para el detalle del SDK.
 
 ## Contribuir
 

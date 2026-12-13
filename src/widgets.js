@@ -2,8 +2,9 @@
 // Dashboard widgets.
 //
 //   cover      one cover (setting `device`): how open it is (a live gauge),
-//              what it does, its slats, its "My" position, its discreet mode and
-//              its battery, the buttons open / stop / My / close. "My" is what
+//              what it does, its slats, its "My" position, its discreet mode,
+//              its battery and its radio signal (io), the buttons open / stop /
+//              My / close. "My" is what
 //              Gladys has no button for: the favourite position stored in the
 //              motor. A cover with both "My" and the discreet mode has room for
 //              one of them (4 buttons): setting `button` chooses, the other
@@ -65,6 +66,8 @@ const MAX_BUTTONS = 4;
  * @property {'my'|'discreet'|null} extra - The button between stop and close.
  * @property {number|null} battery - Battery, percent (null: none, or unknown).
  * @property {boolean} batteryLow - The battery is low.
+ * @property {{ percent: number, level: string }|null} signal - Radio signal
+ *   of an io device (model.js signalOf), null when it reports none.
  * @property {object} features - `{ state, position }` feature external ids.
  */
 
@@ -72,6 +75,13 @@ const MAX_BUTTONS = 4;
 const same = (value) => ({ en: value, fr: value, de: value, es: value });
 
 const percent = (value) => `${Math.round(value)} %`;
+
+// The strengths of signalOf as three colours.
+const SIGNAL_ROWS = {
+  strong: { text: 'widgetSignalStrong', color: 'success' },
+  medium: { text: 'widgetSignalMedium', color: 'warning' },
+  weak: { text: 'widgetSignalWeak', color: 'danger' },
+};
 
 /**
  * @description What a cover does, in words.
@@ -146,6 +156,16 @@ export function buildCoverWidget(view) {
       label: t('widgetBattery'),
       value: percent(view.battery),
       color: view.batteryLow ? 'danger' : 'success',
+    });
+  }
+  // The last signal measured, even when the cover does not answer: a weak
+  // signal is a likely reason.
+  const signal = view.signal ? SIGNAL_ROWS[view.signal.level] : null;
+  if (signal) {
+    items.push({
+      label: t('widgetSignal'),
+      value: t(signal.text, { percent: view.signal.percent }),
+      color: signal.color,
     });
   }
   components.push({ type: 'status', items });

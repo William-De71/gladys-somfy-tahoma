@@ -127,7 +127,9 @@ passent par Somfy.
 
 - **Volet TaHoma** : un volet, son ouverture, son état, ses lames, sa
   position « My » et sa batterie (volets solaires), avec les boutons ouvrir,
-  stop, « My » et fermer. Pour un moteur qui a le mode discret : une ligne
+  stop, « My » et fermer. Pour un moteur io : une ligne « Signal radio »,
+  verte dès 60 % (Fort), orange dès 30 % (Moyen), rouge en dessous (Faible),
+  gardée quand le volet ne répond pas. Pour un moteur qui a le mode discret : une ligne
   « Mode discret », et un bouton **Discret : oui / non** qui allume ou éteint
   l’interrupteur du volet. Un volet qui a « My » et le mode discret n’a de
   place que pour l’un des deux : le réglage **Bouton en plus** choisit (« My »
@@ -200,7 +202,9 @@ passent par Somfy.
   celle de votre box.
 - Un moteur RTS n’affiche pas de position : le RTS est à sens unique, la box
   ne la connaît pas.
-- Journaux : onglet Logs de l’intégration ; ajoutez
+- Journaux : onglet Logs de l’intégration. Le signal radio de chaque
+  appareil io y est donné à la première lecture, puis à chaque changement de
+  force (un avertissement quand il devient faible). Ajoutez
   `DEBUG=gladys-integration-sdk` au conteneur pour le détail du SDK. Signalez
   les problèmes sur
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

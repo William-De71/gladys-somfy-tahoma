@@ -129,7 +129,9 @@ Befehle und Zustände über Somfy.
 
 - **TaHoma-Behang**: ein Behang, wie weit geöffnet, sein Zustand, Lamellen,
   „My“-Position und Batterie (Solarbehänge), mit den Tasten öffnen, stopp,
-  „My“ und schließen. Für einen Motor mit Leisemodus: eine Zeile
+  „My“ und schließen. Für einen io-Motor: eine Zeile „Funksignal“, grün ab
+  60 % (Stark), orange ab 30 % (Mittel), rot darunter (Schwach), auch wenn
+  der Behang nicht antwortet. Für einen Motor mit Leisemodus: eine Zeile
   „Leisemodus“ und eine Taste **Leise: ein / aus**, die den Schalter des
   Behangs ein- oder ausschaltet. Ein Behang mit „My“ und Leisemodus hat nur für
   eine der beiden Platz: die Einstellung **Zusätzliche Taste** wählt („My“
@@ -199,7 +201,9 @@ Befehle und Zustände über Somfy.
   Ihrer Box.
 - Ein RTS-Motor zeigt keine Position: RTS ist einseitig, die Box kennt sie
   nicht.
-- Logs: Tab Logs der Integration; fügen Sie dem Container
+- Logs: Tab Logs der Integration. Das Funksignal jedes io-Geräts steht dort
+  beim ersten Lesen, dann bei jeder Änderung der Stärke (eine Warnung, wenn
+  es schwach wird). Fügen Sie dem Container
   `DEBUG=gladys-integration-sdk` hinzu, um die Details des SDK zu sehen.
   Melden Sie Probleme auf
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

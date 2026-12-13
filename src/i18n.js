@@ -348,6 +348,25 @@ const MESSAGES = {
     es: 'Posición «My»',
   },
   widgetBattery: { en: 'Battery', fr: 'Batterie', de: 'Batterie', es: 'Batería' },
+  widgetSignal: { en: 'Radio signal', fr: 'Signal radio', de: 'Funksignal', es: 'Señal de radio' },
+  widgetSignalStrong: {
+    en: 'Strong ({percent} %)',
+    fr: 'Fort ({percent} %)',
+    de: 'Stark ({percent} %)',
+    es: 'Fuerte ({percent} %)',
+  },
+  widgetSignalMedium: {
+    en: 'Medium ({percent} %)',
+    fr: 'Moyen ({percent} %)',
+    de: 'Mittel ({percent} %)',
+    es: 'Media ({percent} %)',
+  },
+  widgetSignalWeak: {
+    en: 'Weak ({percent} %)',
+    fr: 'Faible ({percent} %)',
+    de: 'Schwach ({percent} %)',
+    es: 'Débil ({percent} %)',
+  },
   widgetOffline: {
     en: 'The TaHoma box or this device does not answer.',
     fr: 'La box TaHoma ou cet appareil ne répond pas.',

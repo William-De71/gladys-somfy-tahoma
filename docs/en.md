@@ -121,7 +121,9 @@ go through Somfy.
 
 - **TaHoma cover**: one cover, how open it is, its state, slats, “My”
   position and battery (solar covers), with the open, stop, “My” and close
-  buttons. For a motor offering the discreet mode: a “Discreet mode” line, and
+  buttons. For an io motor: a “Radio signal” line, green from 60 % (Strong),
+  orange from 30 % (Medium), red below (Weak), kept when the cover does not
+  answer. For a motor offering the discreet mode: a “Discreet mode” line, and
   a **Discreet: on / off** button turning the cover's switch on or off. A
   cover with both “My” and the discreet mode has room for one of the two: the
   **Extra button** setting chooses (“My” by default).
@@ -182,6 +184,8 @@ go through Somfy.
 - “The certificate is not the one of a TaHoma box”: the address is not the
   one of your box.
 - An RTS motor shows no position: RTS is one-way, the box does not know it.
-- Logs: Logs tab of the integration; add `DEBUG=gladys-integration-sdk` to
+- Logs: Logs tab of the integration. The radio signal of each io device is
+  given there at the first reading, then at each change of strength (a
+  warning when it becomes weak). Add `DEBUG=gladys-integration-sdk` to
   the container for the SDK details. Report issues on
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

@@ -19,7 +19,7 @@ Votre box Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) dans Gladys Assistant 
 - **Volets** (état, position, lames, « My »), **lumières** (marche / arrêt, intensité), **prises**, **capteurs** (température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie, CO2, puissance, index d’énergie).
 - **États poussés** : l’écouteur d’événements de la box, relevé toutes les 2 s sur le réseau local, toutes les 30 s sur le cloud (2 s pendant une minute après une commande) ; Gladys n’interroge rien en boucle.
 - **Trois widgets** : un volet avec ses boutons et sa position « My », la box et ses volets d’un coup d’œil, les scénarios TaHoma avec des boutons pour les lancer.
-- **Signal radio** des appareils io-homecontrol, en barres d’antenne sur leur page.
+- **Signal radio** des appareils io-homecontrol, en barres d’antenne sur leur page, en vert, orange ou rouge dans le widget volet, et dans les journaux.
 - **Trois déclencheurs de scène** (une commande a échoué, un appareil ne répond plus ou à nouveau, la box est perdue ou revenue) et **quatre actions de scène** (lancer un scénario TaHoma, rejoué en local en mode local ; envoyer une commande comme « My » ; définir la position « My » ; déplacer un volet en mode discret).
 - Anglais, français, allemand et espagnol.
 
@@ -110,9 +110,9 @@ Signal radio : `signal` lit `core:RSSILevelState`, la jauge que la box tient pou
 
 ## Widgets
 
-![Le widget « Volet TaHoma » pour le volet du salon (jauge à 65 %, état, position « My », boutons Ouvrir, Stop, My, Fermer), la vue « Box TaHoma » de six volets et de la box sur le réseau local, et le widget « Scénarios TaHoma » avec quatre boutons (illustration générée, pas une capture d’écran)](docs/assets/widgets.fr.png)
+![Le widget « Volet TaHoma » pour le volet du salon (jauge à 65 %, état, position « My », mode discret, signal radio, boutons Ouvrir, Stop, My, Fermer), la vue « Box TaHoma » de sept volets et de la box sur le réseau local, et le widget « Scénarios TaHoma » avec quatre boutons (illustration générée, pas une capture d’écran)](docs/assets/widgets.fr.png)
 
-- **Volet TaHoma** (`cover`, réglage : un volet) : jauge en direct de la position, état, lames, position « My », batterie (volets solaires), et les boutons **Ouvrir**, **Stop**, **My** (la position favorite enregistrée dans le moteur) et **Fermer**, une ligne « Mode discret » et un bouton **Discret : oui / non** qui bascule l’interrupteur du volet (réglage `button` : `my` ou `discreet`, le bouton affiché quand le volet a les deux) ; un ouvrant à un seul bouton n’en affiche qu’un.
+- **Volet TaHoma** (`cover`, réglage : un volet) : jauge en direct de la position, état, lames, position « My », batterie (volets solaires), signal radio (moteurs io : « Fort » en vert dès 60 %, « Moyen » en orange dès 30 %, « Faible » en rouge en dessous, gardé quand le volet ne répond pas), et les boutons **Ouvrir**, **Stop**, **My** (la position favorite enregistrée dans le moteur) et **Fermer**, une ligne « Mode discret » et un bouton **Discret : oui / non** qui bascule l’interrupteur du volet (réglage `button` : `my` ou `discreet`, le bouton affiché quand le volet a les deux) ; un ouvrant à un seul bouton n’en affiche qu’un.
 - **Box TaHoma** (`overview`) : les volets ajoutés à Gladys avec leur état et leur position, le canal utilisé, le micrologiciel, les appareils muets, et un bouton **Relire les états**. Au-delà de huit volets, sept sont montrés (ceux qui bougent, sont ouverts ou muets d’abord) et une dernière carte « + N autre(s) volet(s) » nomme les autres. Réglage `names` : les volets à afficher, noms séparés par des virgules, dans cet ordre.
 - **Scénarios TaHoma** (`scenarios`, réglage : noms séparés par des virgules) : les scénarios TaHoma et des boutons pour en lancer jusqu’à quatre.
 
@@ -238,7 +238,7 @@ flowchart LR
 - **« Box introuvable sur le réseau local »** : saisissez son adresse IP, vérifiez que le mode développeur est toujours actif.
 - **« La box a refusé le jeton local »** : appuyez à nouveau sur **Activer le mode local** ou collez un nouveau jeton.
 - **« Gladys a refusé la recherche réseau »** : réinstallez l’intégration en acceptant sa découverte réseau, ou saisissez l’adresse de la box.
-- Journaux : l’onglet Logs de l’intégration ; `DEBUG=gladys-integration-sdk` pour le détail du SDK.
+- Journaux : l’onglet Logs de l’intégration (le signal radio de chaque appareil io à la première lecture, puis à chaque changement de force : `TaHoma: radio signal of Velux bureau: 98% -> 50%`) ; `DEBUG=gladys-integration-sdk` pour le détail du SDK.
 
 ## Contribuer
 

@@ -123,7 +123,10 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
 
 - **Persiana TaHoma**: una persiana, cuánto está abierta, su estado, sus
   lamas, su posición «My» y su batería (persianas solares), con los botones
-  abrir, parar, «My» y cerrar. Para un motor con modo discreto: una línea
+  abrir, parar, «My» y cerrar. Para un motor io: una línea «Señal de radio»,
+  verde desde 60 % (Fuerte), naranja desde 30 % (Media), roja por debajo
+  (Débil), mantenida cuando la persiana no responde. Para un motor con modo
+  discreto: una línea
   «Modo discreto» y un botón **Discreto: sí / no** que activa o desactiva el
   interruptor de la persiana. Una persiana con «My» y modo discreto solo tiene
   sitio para uno de los dos: el ajuste **Botón adicional** elige («My» por
@@ -193,7 +196,9 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
   caja.
 - Un motor RTS no muestra posición: el RTS es unidireccional, la caja no la
   conoce.
-- Registros: pestaña Logs de la integración; añada
+- Registros: pestaña Logs de la integración. La señal de radio de cada
+  dispositivo io aparece en la primera lectura, luego en cada cambio de
+  fuerza (un aviso cuando se vuelve débil). Añada
   `DEBUG=gladys-integration-sdk` al contenedor para ver el detalle del SDK.
   Informe de los problemas en
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

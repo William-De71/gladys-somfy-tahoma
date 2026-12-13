@@ -19,7 +19,7 @@ Your Somfy TaHoma box (TaHoma, TaHoma Switch, Connexoon) in Gladys Assistant: ro
 - **Covers** (state, position, slats, "My"), **lights** (on / off, intensity), **plugs**, **sensors** (temperature, light, humidity, opening, motion, smoke, water leak, battery, CO2, power, energy index).
 - **Pushed states**: the event listener of the box, fetched every 2 s on the local network, every 30 s on the cloud (2 s for a minute after a command); nothing is polled by Gladys.
 - **Three dashboard widgets**: one cover with its buttons and "My" position, the box and its covers at a glance, the TaHoma scenarios with run buttons.
-- **Radio signal** of the io-homecontrol devices, as antenna bars on their page.
+- **Radio signal** of the io-homecontrol devices, as antenna bars on their page, in green, orange or red in the cover widget, and in the logs.
 - **Three scene triggers** (a command failed, a device stops or resumes answering, the box is lost or back) and **four scene actions** (run a TaHoma scenario, replayed locally in local mode; send a command such as "My"; set the "My" position; move a cover in discreet mode).
 - English, French, German and Spanish.
 
@@ -110,9 +110,9 @@ Radio signal: `signal` reads `core:RSSILevelState`, the gauge the box keeps for 
 
 ## Widgets
 
-![The "TaHoma cover" widget for the living room shutter (gauge at 65 %, state, "My" position, buttons Open, Stop, My, Close), the "TaHoma box" overview of six covers and the box on the local network, and the "TaHoma scenarios" widget with four run buttons (generated illustration, not a screenshot)](docs/assets/widgets.en.png)
+![The "TaHoma cover" widget for the living room shutter (gauge at 65 %, state, "My" position, discreet mode, radio signal, buttons Open, Stop, My, Close), the "TaHoma box" overview of seven covers and the box on the local network, and the "TaHoma scenarios" widget with four run buttons (generated illustration, not a screenshot)](docs/assets/widgets.en.png)
 
-- **TaHoma cover** (`cover`, setting: one cover): live gauge of the position, state, slats, "My" position, battery (solar covers), and the buttons **Open**, **Stop**, **My** (the favourite position stored in the motor) and **Close**, a “Discreet mode” line and a **Discreet: on / off** button turning the cover's switch (setting `button`: `my` or `discreet`, the button shown when the cover has both); a one-button opener shows a single button.
+- **TaHoma cover** (`cover`, setting: one cover): live gauge of the position, state, slats, "My" position, battery (solar covers), radio signal (io motors: “Strong” in green from 60 %, “Medium” in orange from 30 %, “Weak” in red below, kept when the cover does not answer), and the buttons **Open**, **Stop**, **My** (the favourite position stored in the motor) and **Close**, a “Discreet mode” line and a **Discreet: on / off** button turning the cover's switch (setting `button`: `my` or `discreet`, the button shown when the cover has both); a one-button opener shows a single button.
 - **TaHoma box** (`overview`): the covers added to Gladys with their state and position, the channel in use, the firmware, the devices not answering, and a **Read states** button. Past eight covers, seven are shown (moving, open or not answering first) and a last “+ N other cover(s)” card names the others. Setting `names`: the covers to show, names separated by commas, in that order.
 - **TaHoma scenarios** (`scenarios`, setting: names separated by commas): the TaHoma scenarios and buttons to run up to four.
 
@@ -238,7 +238,7 @@ flowchart LR
 - **"Box not found on the local network"**: type its IP address, check that the Developer Mode is still on.
 - **"The box refused the local token"**: press **Enable the local mode** again or paste a new token.
 - **"Gladys refused the network search"**: reinstall the integration and accept its network discovery, or type the address of the box.
-- Logs: the Logs tab of the integration; `DEBUG=gladys-integration-sdk` for the SDK details.
+- Logs: the Logs tab of the integration (the radio signal of each io device at the first reading, then at each change of strength: `TaHoma: radio signal of Velux bureau: 98% -> 50%`); `DEBUG=gladys-integration-sdk` for the SDK details.
 
 ## Contributing
 
