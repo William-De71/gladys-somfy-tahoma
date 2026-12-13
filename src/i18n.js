@@ -204,6 +204,18 @@ const MESSAGES = {
     de: 'Keine TaHoma-Box in diesem Konto.',
     es: 'No hay ninguna caja TaHoma en esta cuenta.',
   },
+  enableLocalAlready: {
+    en: 'Local mode already on: Gladys talks to box {pin} on the local network with the current token.',
+    fr: 'Mode local déjà actif : Gladys parle à la box {pin} sur le réseau local avec le jeton actuel.',
+    de: 'Lokaler Modus bereits aktiv: Gladys spricht mit der Box {pin} im lokalen Netzwerk mit dem aktuellen Token.',
+    es: 'Modo local ya activo: Gladys habla con la caja {pin} en la red local con el token actual.',
+  },
+  enableLocalAlreadyNoToken: {
+    en: 'Local mode already on: Gladys talks to box {pin} on the local network with the current token. No new token created: {reason}.',
+    fr: 'Mode local déjà actif : Gladys parle à la box {pin} sur le réseau local avec le jeton actuel. Aucun nouveau jeton créé : {reason}.',
+    de: 'Lokaler Modus bereits aktiv: Gladys spricht mit der Box {pin} im lokalen Netzwerk mit dem aktuellen Token. Kein neues Token erstellt: {reason}.',
+    es: 'Modo local ya activo: Gladys habla con la caja {pin} en la red local con el token actual. No se creó ningún token nuevo: {reason}.',
+  },
   enableLocalFailed: {
     en: 'Local mode could not be enabled: {reason}. You can also create a token in the TaHoma app (Developer Mode) and paste it below.',
     fr: 'Impossible d’activer le mode local : {reason}. Vous pouvez aussi créer un jeton dans l’application TaHoma (mode développeur) et le coller ci-dessous.',
