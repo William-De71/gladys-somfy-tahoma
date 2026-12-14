@@ -79,16 +79,16 @@ Ouvrez l’onglet **Découverte** : chaque appareil de la box que Gladys sait
 afficher apparaît, avec le nom donné dans l’application TaHoma. Ajoutez ceux
 que vous voulez.
 
-| Appareil TaHoma                                                          | Dans Gladys                                                                                                                                     |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Volet roulant, store, screen, fenêtre, pergola, porte de garage, portail | Volet : ouvrir / stop / fermer, position quand le moteur la donne, lames s’il en a                                                              |
-| Store banne                                                              | Volet, position = déploiement                                                                                                                   |
-| Rideau                                                                   | Rideau                                                                                                                                          |
-| Ouvrant à un seul bouton                                                 | Volet, ouvrir et fermer appuient sur le bouton                                                                                                  |
-| Moteur RTS                                                               | Volet sans retour d’état (le RTS est à sens unique)                                                                                             |
-| Lumière                                                                  | Lumière : marche / arrêt, intensité si variable                                                                                                 |
-| Prise, relais, piscine                                                   | Interrupteur                                                                                                                                    |
-| Capteurs                                                                 | Température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie et batterie faible, CO2, puissance, index d’énergie (kWh) |
+| Appareil TaHoma                                                          | Dans Gladys                                                                                                                                                        |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Volet roulant, store, screen, fenêtre, pergola, porte de garage, portail | Volet : ouvrir / stop / fermer, position quand le moteur la donne, lames s’il en a                                                                                 |
+| Store banne                                                              | Volet, position = déploiement                                                                                                                                      |
+| Rideau                                                                   | Rideau                                                                                                                                                             |
+| Ouvrant à un seul bouton                                                 | Volet, ouvrir et fermer appuient sur le bouton                                                                                                                     |
+| Moteur RTS                                                               | Volet sans retour d’état (le RTS est à sens unique)                                                                                                                |
+| Lumière                                                                  | Lumière : marche / arrêt, intensité si variable                                                                                                                    |
+| Prise, relais, piscine                                                   | Interrupteur                                                                                                                                                       |
+| Capteurs                                                                 | Température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie et batterie faible, CO2, puissance, index d’énergie (kWh), signal radio (io) |
 
 Les positions indiquent l’ouverture (100 % = ouvert), comme partout dans
 Gladys. La box pousse les changements : rien n’est interrogé en boucle.
@@ -100,6 +100,12 @@ moyen 50 %, faible 15 %, très faible ou critique 5 %) et ajoute un capteur
 **Batterie faible**, allumé dès que le niveau est faible. Un appareil déjà
 créé dans Gladys reçoit ces capteurs avec **Mettre à jour** dans l’écran de
 découverte.
+
+Signal radio : chaque appareil io-homecontrol reçoit une fonctionnalité
+**Signal radio** (0 à 100 %, en barres d’antenne dans Gladys) : la force du
+signal que la box reçoit de lui, mesurée à chaque échange radio. Un signal
+faible peut expliquer un appareil qui ne répond pas. Un appareil déjà créé
+la reçoit avec **Mettre à jour** dans l’onglet Découverte.
 
 Pas encore gérés : le chauffage (thermostats, vannes, pompes à chaleur), les
 alarmes, les caméras et les lampes Hue derrière la box.
@@ -121,7 +127,9 @@ passent par Somfy.
 
 - **Volet TaHoma** : un volet, son ouverture, son état, ses lames, sa
   position « My » et sa batterie (volets solaires), avec les boutons ouvrir,
-  stop, « My » et fermer. Pour un moteur qui a le mode discret : une ligne
+  stop, « My » et fermer. Pour un moteur io : une ligne « Signal radio »,
+  verte dès 60 % (Fort), orange dès 30 % (Moyen), rouge en dessous (Faible),
+  gardée quand le volet ne répond pas. Pour un moteur qui a le mode discret : une ligne
   « Mode discret », et un bouton **Discret : oui / non** qui allume ou éteint
   l’interrupteur du volet. Un volet qui a « My » et le mode discret n’a de
   place que pour l’un des deux : le réglage **Bouton en plus** choisit (« My »
@@ -194,7 +202,9 @@ passent par Somfy.
   celle de votre box.
 - Un moteur RTS n’affiche pas de position : le RTS est à sens unique, la box
   ne la connaît pas.
-- Journaux : onglet Logs de l’intégration ; ajoutez
+- Journaux : onglet Logs de l’intégration. Le signal radio de chaque
+  appareil io y est donné à la première lecture, puis à chaque changement de
+  force (un avertissement quand il devient faible). Ajoutez
   `DEBUG=gladys-integration-sdk` au conteneur pour le détail du SDK. Signalez
   les problèmes sur
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

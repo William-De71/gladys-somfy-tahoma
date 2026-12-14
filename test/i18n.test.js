@@ -166,6 +166,7 @@ test('widget texts fit their slots in every language', () => {
     widgetFirmware: 40,
     widgetDevices: 40,
     widgetUnavailable: 40,
+    widgetSignal: 40,
     stateUnreachable: 40,
     stateMoving: 40,
     stateOpen: 40,
@@ -185,6 +186,9 @@ test('widget texts fit their slots in every language', () => {
     widgetDevicesCount: [{ count: 999 }, 40],
     widgetScenarioActions: [{ count: 99 }, 40],
     widgetMoreCovers: [{ count: 99 }, 60],
+    widgetSignalStrong: [{ percent: 100 }, 40],
+    widgetSignalMedium: [{ percent: 59 }, 40],
+    widgetSignalWeak: [{ percent: 29 }, 40],
   };
   for (const [key, max] of Object.entries(bounds)) {
     for (const language of LANGUAGES) {

@@ -56,6 +56,12 @@ const MESSAGES = {
   feature_co2: { en: 'CO2', fr: 'CO2', de: 'CO2', es: 'CO2' },
   feature_power: { en: 'Power', fr: 'Puissance', de: 'Leistung', es: 'Potencia' },
   feature_energy: { en: 'Energy', fr: 'Énergie', de: 'Energie', es: 'Energía' },
+  feature_signal: {
+    en: 'Radio signal',
+    fr: 'Signal radio',
+    de: 'Funksignal',
+    es: 'Señal de radio',
+  },
 
   // --- Channels and their failures ------------------------------------------------
   channel_local: { en: 'local API', fr: 'API locale', de: 'lokale API', es: 'API local' },
@@ -342,6 +348,25 @@ const MESSAGES = {
     es: 'Posición «My»',
   },
   widgetBattery: { en: 'Battery', fr: 'Batterie', de: 'Batterie', es: 'Batería' },
+  widgetSignal: { en: 'Radio signal', fr: 'Signal radio', de: 'Funksignal', es: 'Señal de radio' },
+  widgetSignalStrong: {
+    en: 'Strong ({percent} %)',
+    fr: 'Fort ({percent} %)',
+    de: 'Stark ({percent} %)',
+    es: 'Fuerte ({percent} %)',
+  },
+  widgetSignalMedium: {
+    en: 'Medium ({percent} %)',
+    fr: 'Moyen ({percent} %)',
+    de: 'Mittel ({percent} %)',
+    es: 'Media ({percent} %)',
+  },
+  widgetSignalWeak: {
+    en: 'Weak ({percent} %)',
+    fr: 'Faible ({percent} %)',
+    de: 'Schwach ({percent} %)',
+    es: 'Débil ({percent} %)',
+  },
   widgetOffline: {
     en: 'The TaHoma box or this device does not answer.',
     fr: 'La box TaHoma ou cet appareil ne répond pas.',

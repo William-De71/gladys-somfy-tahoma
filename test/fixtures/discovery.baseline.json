@@ -11,6 +11,14 @@
           "unit": "percent",
           "min": 0,
           "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-3000744-1:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     },
@@ -30,6 +38,14 @@
           "external_id": "ext:selector:device:io-1234-5678-9012-15097783:position",
           "category": "shutter",
           "type": "position",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-15097783:signal",
+          "category": "signal",
+          "type": "integer",
           "unit": "percent",
           "min": 0,
           "max": 100
@@ -55,6 +71,14 @@
           "unit": "percent",
           "min": 0,
           "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-1170079:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     },
@@ -68,6 +92,14 @@
           "type": "decimal",
           "unit": "celsius",
           "min": -50,
+          "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-1292684-2:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
           "max": 100
         }
       ]
@@ -88,6 +120,14 @@
           "external_id": "ext:selector:device:io-1234-5678-9012-3904805:position",
           "category": "shutter",
           "type": "position",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-3904805:signal",
+          "category": "signal",
+          "type": "integer",
           "unit": "percent",
           "min": 0,
           "max": 100
@@ -133,6 +173,14 @@
           "unit": null,
           "min": 0,
           "max": 1
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-10042836:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     },
@@ -147,6 +195,14 @@
           "unit": "lux",
           "min": 0,
           "max": 200000
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-2711689:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     },
@@ -205,6 +261,14 @@
           "unit": null,
           "min": 0,
           "max": 1
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-12184029:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     },
@@ -224,6 +288,14 @@
           "external_id": "ext:selector:device:io-1234-5678-9012-1166863:position",
           "category": "shutter",
           "type": "position",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-1166863:signal",
+          "category": "signal",
+          "type": "integer",
           "unit": "percent",
           "min": 0,
           "max": 100
@@ -279,6 +351,14 @@
           "unit": null,
           "min": 0,
           "max": 1
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-6566081:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     },
@@ -301,6 +381,14 @@
           "unit": null,
           "min": 0,
           "max": 1
+        },
+        {
+          "external_id": "ext:selector:device:io-1234-5678-9012-2733989:signal",
+          "category": "signal",
+          "type": "integer",
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         }
       ]
     }

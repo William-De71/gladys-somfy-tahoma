@@ -75,16 +75,16 @@ scene: choose the language of the feature names and of the scene errors.
 Open the **Discover** tab: every device of the box that Gladys can show
 appears, with the name given in the TaHoma app. Add the ones you want.
 
-| TaHoma device                                                     | In Gladys                                                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Roller shutter, blind, screen, window, pergola, garage door, gate | Shutter: open / stop / close, position when the motor reports it, slats when it has some                                  |
-| Awning                                                            | Shutter, position = how far out                                                                                           |
-| Curtain                                                           | Curtain                                                                                                                   |
-| One-button opener                                                 | Shutter, open and close press the button                                                                                  |
-| RTS motor                                                         | Shutter without feedback (RTS is one-way)                                                                                 |
-| Light                                                             | Light: on / off, intensity when dimmable                                                                                  |
-| Plug, relay, pool                                                 | Switch                                                                                                                    |
-| Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery and low battery, CO2, power, energy index (kWh) |
+| TaHoma device                                                     | In Gladys                                                                                                                                    |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roller shutter, blind, screen, window, pergola, garage door, gate | Shutter: open / stop / close, position when the motor reports it, slats when it has some                                                     |
+| Awning                                                            | Shutter, position = how far out                                                                                                              |
+| Curtain                                                           | Curtain                                                                                                                                      |
+| One-button opener                                                 | Shutter, open and close press the button                                                                                                     |
+| RTS motor                                                         | Shutter without feedback (RTS is one-way)                                                                                                    |
+| Light                                                             | Light: on / off, intensity when dimmable                                                                                                     |
+| Plug, relay, pool                                                 | Switch                                                                                                                                       |
+| Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery and low battery, CO2, power, energy index (kWh), radio signal (io) |
 
 Positions count how open the cover is (100 % = open), like everywhere in
 Gladys. The box pushes the changes: nothing is polled.
@@ -95,6 +95,12 @@ estimate (good or full 100 %, normal 75 %, medium 50 %, low 15 %, very low
 or critical 5 %) and adds a **Low battery** sensor, on when the level is low
 or below. A device that already reported a battery after its creation in
 Gladys gets these sensors with **Update** in the discovery screen.
+
+Radio signal: each io-homecontrol device gets a **Radio signal** feature (0
+to 100 %, as antenna bars in Gladys): the strength of the signal the box
+receives from it, measured at each radio exchange. A weak signal can
+explain a device that does not answer. A device already created gets it
+with **Update** in the Discover tab.
 
 Not handled yet: heating (thermostats, valves, heat pumps), alarms, cameras
 and Hue lamps behind the box.
@@ -115,7 +121,9 @@ go through Somfy.
 
 - **TaHoma cover**: one cover, how open it is, its state, slats, “My”
   position and battery (solar covers), with the open, stop, “My” and close
-  buttons. For a motor offering the discreet mode: a “Discreet mode” line, and
+  buttons. For an io motor: a “Radio signal” line, green from 60 % (Strong),
+  orange from 30 % (Medium), red below (Weak), kept when the cover does not
+  answer. For a motor offering the discreet mode: a “Discreet mode” line, and
   a **Discreet: on / off** button turning the cover's switch on or off. A
   cover with both “My” and the discreet mode has room for one of the two: the
   **Extra button** setting chooses (“My” by default).
@@ -176,6 +184,8 @@ go through Somfy.
 - “The certificate is not the one of a TaHoma box”: the address is not the
   one of your box.
 - An RTS motor shows no position: RTS is one-way, the box does not know it.
-- Logs: Logs tab of the integration; add `DEBUG=gladys-integration-sdk` to
+- Logs: Logs tab of the integration. The radio signal of each io device is
+  given there at the first reading, then at each change of strength (a
+  warning when it becomes weak). Add `DEBUG=gladys-integration-sdk` to
   the container for the SDK details. Report issues on
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

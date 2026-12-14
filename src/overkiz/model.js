@@ -42,6 +42,7 @@ export const STATES = {
   CO2: 'core:CO2ConcentrationState',
   POWER: 'core:ElectricPowerConsumptionState',
   ENERGY: 'core:ElectricEnergyConsumptionState',
+  RSSI: 'core:RSSILevelState',
 };
 
 // Positions the motors report when they do not know (HA overkiz, cover.py).
@@ -172,6 +173,30 @@ export function applyStates(device, deviceStates = []) {
     device.declared.add(state.name);
   }
   return changed;
+}
+
+// Strong from 60 %, medium from 30 %, weak below: `core:RSSILevelState`
+// being 2 x (dBm + 100), that is -70 and -85 dBm. Computed from the gauge,
+// the strength always matches the number shown next to it.
+const SIGNAL_STEPS = [
+  [60, 'strong'],
+  [30, 'medium'],
+];
+
+/**
+ * @description The radio signal of an io device, as the box gauges it.
+ * @param {object} device - Normalized device.
+ * @returns {{ percent: number, level: 'strong'|'medium'|'weak' }|null}
+ *   The signal, null when the device reports none.
+ */
+export function signalOf(device) {
+  const raw = device.states.get(STATES.RSSI);
+  if (!Number.isFinite(raw)) {
+    return null;
+  }
+  const percent = Math.min(100, Math.max(0, Math.round(raw)));
+  const level = SIGNAL_STEPS.find(([from]) => percent >= from)?.[1] ?? 'weak';
+  return { percent, level };
 }
 
 /** The device knows the state (in its definition or its values). */

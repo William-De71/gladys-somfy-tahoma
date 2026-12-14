@@ -19,6 +19,7 @@ Ihre Somfy-TaHoma-Box (TaHoma, TaHoma Switch, Connexoon) in Gladys Assistant: Ro
 - **Behänge** (Zustand, Position, Lamellen, „My“), **Licht** (ein / aus, Helligkeit), **Steckdosen**, **Sensoren** (Temperatur, Lichtstärke, Luftfeuchtigkeit, Öffnung, Bewegung, Rauch, Wasserleck, Batterie, CO2, Leistung, Energiezähler).
 - **Gemeldete Zustände**: der Ereignis-Listener der Box, alle 2 s im lokalen Netzwerk abgerufen, alle 30 s in der Cloud (2 s für eine Minute nach einem Befehl); Gladys fragt nichts ab.
 - **Drei Dashboard-Widgets**: ein Behang mit seinen Tasten und der „My“-Position, die Box und ihre Behänge auf einen Blick, die TaHoma-Szenarien mit Start-Tasten.
+- **Funksignal** der io-homecontrol-Geräte, als Antennenbalken auf ihrer Seite, grün, orange oder rot im Behang-Widget und in den Logs.
 - **Drei Szenen-Auslöser** (ein Befehl ist fehlgeschlagen, ein Gerät antwortet nicht mehr oder wieder, die Box ist weg oder zurück) und **vier Szenen-Aktionen** (TaHoma-Szenario starten, im lokalen Modus lokal wiedergegeben; einen Befehl wie „My“ senden; die „My“-Position festlegen; einen Behang im Leisemodus fahren).
 - Englisch, Französisch, Deutsch und Spanisch.
 
@@ -85,21 +86,23 @@ sequenceDiagram
 
 ### Geräte und Funktionen
 
-| TaHoma-Gerät (uiClass)                                                                             | Gladys-Gerät | Funktionen                                                                                                                              |
-| -------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| RollerShutter, Shutter, SwingingShutter, Screen, ExteriorScreen, Window, Pergola, GarageDoor, Gate | `shutter`    | `state` (−1 schließen, 0 stopp, 1 öffnen), `position` (wenn gemeldet), `discreet` (Schalter für langsame Fahrt, wenn der Motor sie hat) |
-| VenetianBlind, ExteriorVenetianBlind, AdjustableSlatsRollerShutter, Pergola mit Lamellen           | `shutter`    | `state`, `position`, `tilt`                                                                                                             |
-| Awning (Markise)                                                                                   | `shutter`    | `state`, `position` (Ausfahrweite)                                                                                                      |
-| Curtain (Vorhang)                                                                                  | `curtain`    | `state`, `position`                                                                                                                     |
-| Antrieb mit einer Taste (`cycle`)                                                                  | `shutter`    | nur `state`                                                                                                                             |
-| RTS-Motor                                                                                          | `shutter`    | `state`, ohne Rückmeldung                                                                                                               |
-| Light (Licht)                                                                                      | `light`      | `light` (`binary`), `brightness` wenn dimmbar                                                                                           |
-| OnOff, SwimmingPool                                                                                | `switch`     | `switch` (`binary`)                                                                                                                     |
-| jedes Gerät mit diesen Zuständen                                                                   | Sensoren     | `temperature`, `luminance`, `humidity`, `contact`, `motion`, `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy` (kWh)  |
+| TaHoma-Gerät (uiClass)                                                                             | Gladys-Gerät | Funktionen                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RollerShutter, Shutter, SwingingShutter, Screen, ExteriorScreen, Window, Pergola, GarageDoor, Gate | `shutter`    | `state` (−1 schließen, 0 stopp, 1 öffnen), `position` (wenn gemeldet), `discreet` (Schalter für langsame Fahrt, wenn der Motor sie hat)               |
+| VenetianBlind, ExteriorVenetianBlind, AdjustableSlatsRollerShutter, Pergola mit Lamellen           | `shutter`    | `state`, `position`, `tilt`                                                                                                                           |
+| Awning (Markise)                                                                                   | `shutter`    | `state`, `position` (Ausfahrweite)                                                                                                                    |
+| Curtain (Vorhang)                                                                                  | `curtain`    | `state`, `position`                                                                                                                                   |
+| Antrieb mit einer Taste (`cycle`)                                                                  | `shutter`    | nur `state`                                                                                                                                           |
+| RTS-Motor                                                                                          | `shutter`    | `state`, ohne Rückmeldung                                                                                                                             |
+| Light (Licht)                                                                                      | `light`      | `light` (`binary`), `brightness` wenn dimmbar                                                                                                         |
+| OnOff, SwimmingPool                                                                                | `switch`     | `switch` (`binary`)                                                                                                                                   |
+| jedes Gerät mit diesen Zuständen                                                                   | Sensoren     | `temperature`, `luminance`, `humidity`, `contact`, `motion`, `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy` (kWh), `signal` (io) |
 
 Positionen reichen von 0 % geschlossen bis 100 % offen, wie Gladys sie zählt; Overkiz zählt das Schließen (`core:ClosureState`, umgekehrt) oder das Ausfahren einer Markise (`core:DeploymentState`). Die reservierten Werte 108 („My“) und 124 (unbekannt) sind keine Positionen. Die Wahl der Befehle und Zustände je Behangart folgt der [Overkiz-Integration von Home Assistant](https://github.com/home-assistant/core/tree/dev/homeassistant/components/overkiz). Externe IDs: `ext:<selector>:device:<deviceURL aus Buchstaben, Ziffern und Bindestrichen>` (zum Beispiel `io-1234-5678-9012-12184029`), über beide Kanäle gleich; Funktionen `…:state`, `…:position`, `…:tilt`, `…:light`, `…:brightness`, `…:switch`, `…:discreet` und die Sensorschlüssel.
 
 Batterien: `battery` liest die Anzeige (`core:BatteryLevelState`), wenn es eine gibt, sonst das Wort von `core:BatteryDiscreteLevelState` (solarbetriebene Velux-Rollläden: good / medium / low / critical) oder `core:BatteryState` (full / normal / medium / low / verylow), umgerechnet in 100 / 75 / 50 / 15 / 5 %; `battery_low` (1 ab low) gibt es nur für diese Wörter. Home Assistant zeigt das Wort, gladys-overkiz nur eine Warnung bei schwacher Batterie: Die Prozentwerte sind eine Schätzung (die Somfy-App zeigt 100 % für „good“). Ein deklariertes, aber nie gefülltes Wort (Velux mit Kabel) ergibt keine Batterie.
+
+Funksignal: `signal` liest `core:RSSILevelState`, die Anzeige, die die Box für jedes io-homecontrol-Gerät führt, 2 × (dBm + 100) begrenzt auf 0-100 %, aktualisiert bei jedem Funkaustausch (Befehl, Rückmeldung, erneutes Lesen). Gladys zeigt sie als Antennenbalken.
 
 ## Transport
 
@@ -107,9 +110,9 @@ Batterien: `battery` liest die Anzeige (`core:BatteryLevelState`), wenn es eine 
 
 ## Widgets
 
-![Das Widget „TaHoma-Behang“ für den Wohnzimmer-Rollladen (Anzeige bei 65 %, Zustand, „My“-Position, Tasten Öffnen, Stopp, My, Schließen), die Übersicht „TaHoma-Box“ mit sechs Behängen und der Box im lokalen Netzwerk und das Widget „TaHoma-Szenarien“ mit vier Start-Tasten (generierte Illustration, kein Screenshot)](docs/assets/widgets.de.png)
+![Das Widget „TaHoma-Behang“ für den Wohnzimmer-Rollladen (Anzeige bei 65 %, Zustand, „My“-Position, Leisemodus, Funksignal, Tasten Öffnen, Stopp, My, Schließen), die Übersicht „TaHoma-Box“ mit sieben Behängen und der Box im lokalen Netzwerk und das Widget „TaHoma-Szenarien“ mit vier Start-Tasten (generierte Illustration, kein Screenshot)](docs/assets/widgets.de.png)
 
-- **TaHoma-Behang** (`cover`, Einstellung: ein Behang): Live-Anzeige der Position, Zustand, Lamellen, „My“-Position, Batterie (Solarbehänge) und die Tasten **Öffnen**, **Stopp**, **My** (die im Motor gespeicherte Lieblingsposition) und **Schließen**, eine Zeile „Leisemodus“ und eine Taste **Leise: ein / aus** für den Schalter des Behangs (Einstellung `button`: `my` oder `discreet`, die angezeigte Taste, wenn der Behang beide hat); ein Antrieb mit einer Taste zeigt nur eine Taste.
+- **TaHoma-Behang** (`cover`, Einstellung: ein Behang): Live-Anzeige der Position, Zustand, Lamellen, „My“-Position, Batterie (Solarbehänge), Funksignal (io-Motoren: „Stark“ grün ab 60 %, „Mittel“ orange ab 30 %, „Schwach“ rot darunter, auch wenn der Behang nicht antwortet) und die Tasten **Öffnen**, **Stopp**, **My** (die im Motor gespeicherte Lieblingsposition) und **Schließen**, eine Zeile „Leisemodus“ und eine Taste **Leise: ein / aus** für den Schalter des Behangs (Einstellung `button`: `my` oder `discreet`, die angezeigte Taste, wenn der Behang beide hat); ein Antrieb mit einer Taste zeigt nur eine Taste.
 - **TaHoma-Box** (`overview`): die in Gladys hinzugefügten Behänge mit Zustand und Position, der genutzte Kanal, die Firmware, stumme Geräte und eine Taste **Zustände lesen**. Bei mehr als acht Behängen werden sieben gezeigt (fahrende, offene oder stumme zuerst) und eine letzte Karte „+ N weitere(r) Behang/Behänge“ nennt die übrigen. Einstellung `names`: die angezeigten Behänge, Namen durch Kommas getrennt, in dieser Reihenfolge.
 - **TaHoma-Szenarien** (`scenarios`, Einstellung: Namen durch Kommas getrennt): die TaHoma-Szenarien und Tasten, um bis zu vier zu starten.
 
@@ -235,7 +238,7 @@ flowchart LR
 - **„Box im lokalen Netzwerk nicht gefunden“**: Geben Sie ihre IP-Adresse ein und prüfen Sie, ob der Entwicklermodus noch aktiv ist.
 - **„Die Box hat das lokale Token abgelehnt“**: Drücken Sie erneut auf **Lokalen Modus aktivieren** oder fügen Sie ein neues Token ein.
 - **„Gladys hat die Netzwerksuche abgelehnt“**: Installieren Sie die Integration neu und erlauben Sie die Netzwerkerkennung, oder geben Sie die Adresse der Box ein.
-- Logs: der Tab Logs der Integration; `DEBUG=gladys-integration-sdk` für die Details des SDK.
+- Logs: der Tab Logs der Integration (das Funksignal jedes io-Geräts beim ersten Lesen, dann bei jeder Änderung der Stärke: `TaHoma: radio signal of Velux bureau: 98% -> 50%`); `DEBUG=gladys-integration-sdk` für die Details des SDK.
 
 ## Mitwirken
 

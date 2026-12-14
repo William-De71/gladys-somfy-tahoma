@@ -77,16 +77,16 @@ Abra la pestaña **Descubrir**: cada dispositivo de la caja que Gladys sabe
 mostrar aparece con el nombre dado en la aplicación TaHoma. Añada los que
 quiera.
 
-| Dispositivo TaHoma                                                  | En Gladys                                                                                                                                   |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Persiana, estor, screen, ventana, pérgola, puerta de garaje, portón | Persiana: abrir / parar / cerrar, posición cuando el motor la indica, lamas si las tiene                                                    |
-| Toldo                                                               | Persiana, posición = despliegue                                                                                                             |
-| Cortina                                                             | Cortina                                                                                                                                     |
-| Motor de un solo botón                                              | Persiana, abrir y cerrar pulsan el botón                                                                                                    |
-| Motor RTS                                                           | Persiana sin respuesta de estado (el RTS es unidireccional)                                                                                 |
-| Luz                                                                 | Luz: encendido / apagado, intensidad si es regulable                                                                                        |
-| Enchufe, relé, piscina                                              | Interruptor                                                                                                                                 |
-| Sensores                                                            | Temperatura, luminosidad, humedad, apertura, movimiento, humo, fuga de agua, batería y batería baja, CO2, potencia, índice de energía (kWh) |
+| Dispositivo TaHoma                                                  | En Gladys                                                                                                                                                        |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Persiana, estor, screen, ventana, pérgola, puerta de garaje, portón | Persiana: abrir / parar / cerrar, posición cuando el motor la indica, lamas si las tiene                                                                         |
+| Toldo                                                               | Persiana, posición = despliegue                                                                                                                                  |
+| Cortina                                                             | Cortina                                                                                                                                                          |
+| Motor de un solo botón                                              | Persiana, abrir y cerrar pulsan el botón                                                                                                                         |
+| Motor RTS                                                           | Persiana sin respuesta de estado (el RTS es unidireccional)                                                                                                      |
+| Luz                                                                 | Luz: encendido / apagado, intensidad si es regulable                                                                                                             |
+| Enchufe, relé, piscina                                              | Interruptor                                                                                                                                                      |
+| Sensores                                                            | Temperatura, luminosidad, humedad, apertura, movimiento, humo, fuga de agua, batería y batería baja, CO2, potencia, índice de energía (kWh), señal de radio (io) |
 
 Las posiciones indican cuánto está abierto (100 % = abierto), como en todo
 Gladys. La caja envía los cambios: no se consulta nada en bucle.
@@ -97,6 +97,12 @@ lo convierte en una estimación (bueno o lleno 100 %, normal 75 %, medio
 50 %, bajo 15 %, muy bajo o crítico 5 %) y añade un sensor **Batería baja**,
 activo desde el nivel bajo. Un dispositivo ya creado en Gladys recibe estos
 sensores con **Actualizar** en la pantalla de descubrimiento.
+
+Señal de radio: cada dispositivo io-homecontrol recibe una función **Señal de
+radio** (de 0 a 100 %, en barras de antena en Gladys): la fuerza de la señal
+que la caja recibe de él, medida en cada intercambio por radio. Una señal
+débil puede explicar un dispositivo que no responde. Un dispositivo ya
+creado la recibe con **Actualizar** en la pestaña Descubrir.
 
 Aún no gestionados: la calefacción (termostatos, válvulas, bombas de calor),
 las alarmas, las cámaras y las lámparas Hue detrás de la caja.
@@ -117,7 +123,10 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
 
 - **Persiana TaHoma**: una persiana, cuánto está abierta, su estado, sus
   lamas, su posición «My» y su batería (persianas solares), con los botones
-  abrir, parar, «My» y cerrar. Para un motor con modo discreto: una línea
+  abrir, parar, «My» y cerrar. Para un motor io: una línea «Señal de radio»,
+  verde desde 60 % (Fuerte), naranja desde 30 % (Media), roja por debajo
+  (Débil), mantenida cuando la persiana no responde. Para un motor con modo
+  discreto: una línea
   «Modo discreto» y un botón **Discreto: sí / no** que activa o desactiva el
   interruptor de la persiana. Una persiana con «My» y modo discreto solo tiene
   sitio para uno de los dos: el ajuste **Botón adicional** elige («My» por
@@ -187,7 +196,9 @@ cada hora si hay una cuenta. En modo nube, órdenes y estados pasan por Somfy.
   caja.
 - Un motor RTS no muestra posición: el RTS es unidireccional, la caja no la
   conoce.
-- Registros: pestaña Logs de la integración; añada
+- Registros: pestaña Logs de la integración. La señal de radio de cada
+  dispositivo io aparece en la primera lectura, luego en cada cambio de
+  fuerza (un aviso cuando se vuelve débil). Añada
   `DEBUG=gladys-integration-sdk` al contenedor para ver el detalle del SDK.
   Informe de los problemas en
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).

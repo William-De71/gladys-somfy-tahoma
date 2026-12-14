@@ -35,6 +35,7 @@ import {
   isMoving,
   opennessOf,
   platformIdOf,
+  signalOf,
   STATES,
 } from './overkiz/model.js';
 import { failuresOf, SCENE_ACTIONS, SCENE_TRIGGERS } from './scenes.js';
@@ -194,6 +195,50 @@ export function createApp(
   const indexDevices = () => {
     for (const device of view.devices.values()) {
       urlsById.set(deviceIdOf(device), device.url);
+    }
+  };
+
+  // --- Radio signal in the logs ----------------------------------------------------------
+
+  const signals = new Map();
+
+  /**
+   * @description Say the radio signal in the logs: every io device at the
+   * first reading, weakest first, then a device whenever it changes strength
+   * (strong, medium, weak: the colours of the cover widget), not at every
+   * percent: the gauge moves a little at each radio exchange.
+   * @param {Iterable<object>} devices - The devices just read.
+   */
+  const logSignals = (devices) => {
+    const first = signals.size === 0;
+    const read = [];
+    for (const device of devices) {
+      const signal = signalOf(device);
+      if (!signal) {
+        continue;
+      }
+      const before = signals.get(device.url);
+      if (first) {
+        read.push({ name: nameOf(device), percent: signal.percent });
+      } else if (before?.level !== signal.level) {
+        const change = before ? `${before.percent}% -> ${signal.percent}%` : `${signal.percent}%`;
+        const line = `TaHoma: radio signal of ${nameOf(device)}: ${change}`;
+        if (signal.level === 'weak') {
+          logger.warn(line);
+        } else {
+          logger.info(line);
+        }
+      } else {
+        // Same strength: keep the percent last logged, the next change says
+        // where it came from.
+        continue;
+      }
+      signals.set(device.url, signal);
+    }
+    if (read.length > 0) {
+      read.sort((a, b) => a.percent - b.percent);
+      const list = read.map(({ name, percent }) => `${name} ${percent}%`);
+      logger.info(`TaHoma: radio signal of the io devices: ${list.join(', ')}`);
     }
   };
 
@@ -404,12 +449,14 @@ export function createApp(
         indexDevices();
         publishDiscovered();
         view.devices.forEach(pushDevice);
+        logSignals(view.devices.values());
         publishTransports();
         publishStatus();
         refreshWidgets([WIDGETS.COVER, WIDGETS.OVERVIEW]);
         break;
       case 'states':
         pushDevice(data.device);
+        logSignals([data.device]);
         if (coverOf(data.device)) {
           refreshWidgets([WIDGETS.COVER, WIDGETS.OVERVIEW]);
         }
@@ -794,6 +841,7 @@ export function createApp(
       extra: extraButton(cover, settings?.button),
       battery: values.battery ?? null,
       batteryLow: values.battery_low === 1 || (values.battery ?? 100) <= 15,
+      signal: signalOf(device),
       features: {
         state: ids.feature(FEATURE_KEYS.STATE),
         position: cover.position ? ids.feature(FEATURE_KEYS.POSITION) : null,

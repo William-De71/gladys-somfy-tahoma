@@ -64,7 +64,13 @@ test('discovery: every device Gladys can show, ids from the deviceURL, never pol
     assert.equal(living.should_poll, false);
     assert.equal(living.poll_frequency, undefined);
     // `discreet`: the motor offers low speed (setClosureAndLinearSpeed).
-    assert.deepEqual(keys(living), ['state', 'position', 'discreet']);
+    // `signal`: an io motor reports the radio signal the box receives.
+    assert.deepEqual(keys(living), ['state', 'position', 'discreet', 'signal']);
+    assert.equal(featureOf(living, 'signal').name, 'Signal radio');
+    assert.equal(featureOf(living, 'signal').category, 'signal');
+    assert.equal(featureOf(living, 'signal').type, 'integer');
+    assert.equal(featureOf(living, 'signal').unit, 'percent');
+    assert.equal(featureOf(living, 'signal').read_only, true);
     assert.equal(featureOf(living, 'discreet').name, 'Mode discret');
     assert.equal(featureOf(living, 'discreet').read_only, false);
     assert.equal(featureOf(living, 'state').name, 'Ouvrir / fermer');
@@ -76,21 +82,22 @@ test('discovery: every device Gladys can show, ids from the deviceURL, never pol
     const kitchen = deviceOf(fake, device(KITCHEN));
     assert.deepEqual(keys(kitchen), ['state']);
     assert.equal(featureOf(kitchen, 'state').has_feedback, false);
-    assert.deepEqual(keys(deviceOf(fake, device(LAMP))), ['light', 'brightness']);
-    assert.deepEqual(keys(deviceOf(fake, device(PLUG))), ['switch']);
+    assert.deepEqual(keys(deviceOf(fake, device(LAMP))), ['light', 'brightness', 'signal']);
+    assert.deepEqual(keys(deviceOf(fake, device(PLUG))), ['switch', 'signal']);
     assert.deepEqual(keys(deviceOf(fake, device(DOOR))), ['contact']);
-    assert.deepEqual(keys(deviceOf(fake, device(THERMO))), ['temperature']);
+    assert.deepEqual(keys(deviceOf(fake, device(THERMO))), ['temperature', 'signal']);
     // Batteries reported as a word: a percentage and a low battery flag.
     assert.deepEqual(keys(deviceOf(fake, device(VELUX))), [
       'state',
       'position',
       'battery',
       'battery_low',
+      'signal',
     ]);
     assert.equal(featureOf(deviceOf(fake, device(VELUX)), 'battery_low').name, 'Batterie faible');
-    assert.deepEqual(keys(deviceOf(fake, device(SIREN))), ['battery', 'battery_low']);
+    assert.deepEqual(keys(deviceOf(fake, device(SIREN))), ['battery', 'battery_low', 'signal']);
     // A wired Velux declares the battery word without ever filling it.
-    assert.deepEqual(keys(deviceOf(fake, device(WIRED_VELUX))), ['state', 'position']);
+    assert.deepEqual(keys(deviceOf(fake, device(WIRED_VELUX))), ['state', 'position', 'signal']);
     // Every feature carries what the core requires to create it.
     for (const item of fake.discoveredDevices) {
       for (const feature of item.features) {
@@ -121,6 +128,11 @@ test('local first: mDNS finds the box, states and badges once created', async ()
     assert.equal(fake.lastState(`${device(VELUX)}:battery_low`), 0);
     assert.equal(fake.lastState(`${device(SIREN)}:battery`), 15);
     assert.equal(fake.lastState(`${device(SIREN)}:battery_low`), 1);
+    // RTS and RTDS devices are one-way: no radio signal.
+    assert.equal(fake.lastState(`${device(LIVING)}:signal`), 98);
+    assert.equal(fake.lastState(`${device(PLUG)}:signal`), 70);
+    assert.equal(fake.lastState(`${device(KITCHEN)}:signal`), undefined);
+    assert.equal(fake.lastState(`${device(DOOR)}:signal`), undefined);
     assert.deepEqual(lastTransport(fake, device(LIVING)), {
       device_external_id: device(LIVING),
       transport: 'local',
@@ -615,7 +627,7 @@ test('screen: closure wins over deployment, like the Home Assistant integration'
   const { fake, stop } = await setup({ create: false });
   try {
     const screen = deviceOf(fake, device(SCREEN));
-    assert.deepEqual(keys(screen), ['state', 'position']);
+    assert.deepEqual(keys(screen), ['state', 'position', 'signal']);
   } finally {
     await stop();
   }
@@ -640,7 +652,10 @@ test('discovery update: the transport badge comes back, the battery shows in the
         .find((item) => item.type === 'status')
         .items.map((item) => [item.label.fr, item.value, item.color]);
     const solar = widget(await fake.widgetGet('cover', { settings: { device: device(VELUX) } }));
-    assert.deepEqual(status(solar).at(-1), ['Batterie', '50 %', 'success']);
+    assert.deepEqual(status(solar).at(-2), ['Batterie', '50 %', 'success']);
+    // The radio signal comes last, coloured by the steps of the box.
+    const [label, value, color] = status(solar).at(-1);
+    assert.deepEqual([label, value.fr, color], ['Signal radio', 'Fort (82 %)', 'success']);
     const wired = widget(
       await fake.widgetGet('cover', { settings: { device: device(WIRED_VELUX) } }),
     );
@@ -648,6 +663,35 @@ test('discovery update: the transport badge comes back, the battery shows in the
       status(wired).some(([label]) => label === 'Batterie'),
       false,
     );
+  } finally {
+    await stop();
+  }
+});
+
+test('radio signal in the logs: every io device once, then the changes of strength', async () => {
+  const { app, server, logs, stop } = await setup();
+  try {
+    await settle(app);
+    const summaries = logs.filter((line) => line.includes('radio signal of the io devices'));
+    assert.equal(summaries.length, 1);
+    assert.match(
+      summaries[0],
+      /^TaHoma: radio signal of the io devices: Capteur soleil 44%, Velux bureau 58%, Prise piscine 70%, Porte de garage 80%, Velux salon 82%, /,
+    );
+    const changes = () => logs.filter((line) => line.startsWith('TaHoma: radio signal of Volet'));
+    const signal = (value) =>
+      server.push(stateEvent(LIVING, [{ name: 'core:RSSILevelState', type: 2, value }]));
+    signal(50);
+    await until(() => changes().length === 1);
+    assert.equal(changes()[0], 'TaHoma: radio signal of Volet séjour: 98% -> 50%');
+    // Within the same strength: nothing; the next change starts from 50%.
+    signal(45);
+    signal(20);
+    await until(() => changes().length === 2);
+    assert.equal(changes()[1], 'TaHoma: radio signal of Volet séjour: 50% -> 20%');
+    signal(90);
+    await until(() => changes().length === 3);
+    assert.equal(changes()[2], 'TaHoma: radio signal of Volet séjour: 20% -> 90%');
   } finally {
     await stop();
   }

@@ -19,6 +19,7 @@ Votre box Somfy TaHoma (TaHoma, TaHoma Switch, Connexoon) dans Gladys Assistant 
 - **Volets** (état, position, lames, « My »), **lumières** (marche / arrêt, intensité), **prises**, **capteurs** (température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie, CO2, puissance, index d’énergie).
 - **États poussés** : l’écouteur d’événements de la box, relevé toutes les 2 s sur le réseau local, toutes les 30 s sur le cloud (2 s pendant une minute après une commande) ; Gladys n’interroge rien en boucle.
 - **Trois widgets** : un volet avec ses boutons et sa position « My », la box et ses volets d’un coup d’œil, les scénarios TaHoma avec des boutons pour les lancer.
+- **Signal radio** des appareils io-homecontrol, en barres d’antenne sur leur page, en vert, orange ou rouge dans le widget volet, et dans les journaux.
 - **Trois déclencheurs de scène** (une commande a échoué, un appareil ne répond plus ou à nouveau, la box est perdue ou revenue) et **quatre actions de scène** (lancer un scénario TaHoma, rejoué en local en mode local ; envoyer une commande comme « My » ; définir la position « My » ; déplacer un volet en mode discret).
 - Anglais, français, allemand et espagnol.
 
@@ -85,21 +86,23 @@ sequenceDiagram
 
 ### Appareils et fonctionnalités
 
-| Appareil TaHoma (uiClass)                                                                          | Appareil Gladys | Fonctionnalités                                                                                                                        |
-| -------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| RollerShutter, Shutter, SwingingShutter, Screen, ExteriorScreen, Window, Pergola, GarageDoor, Gate | `shutter`       | `state` (−1 fermer, 0 stop, 1 ouvrir), `position` (si fournie), `discreet` (interrupteur vitesse lente, si le moteur l’a)              |
-| VenetianBlind, ExteriorVenetianBlind, AdjustableSlatsRollerShutter, pergola à lames                | `shutter`       | `state`, `position`, `tilt`                                                                                                            |
-| Awning (store banne)                                                                               | `shutter`       | `state`, `position` (déploiement)                                                                                                      |
-| Curtain (rideau)                                                                                   | `curtain`       | `state`, `position`                                                                                                                    |
-| ouvrant à un seul bouton (`cycle`)                                                                 | `shutter`       | `state` seulement                                                                                                                      |
-| moteur RTS                                                                                         | `shutter`       | `state`, sans retour d’état                                                                                                            |
-| Light (lumière)                                                                                    | `light`         | `light` (`binary`), `brightness` si variable                                                                                           |
-| OnOff, SwimmingPool                                                                                | `switch`        | `switch` (`binary`)                                                                                                                    |
-| tout appareil ayant ces états                                                                      | capteurs        | `temperature`, `luminance`, `humidity`, `contact`, `motion`, `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy` (kWh) |
+| Appareil TaHoma (uiClass)                                                                          | Appareil Gladys | Fonctionnalités                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RollerShutter, Shutter, SwingingShutter, Screen, ExteriorScreen, Window, Pergola, GarageDoor, Gate | `shutter`       | `state` (−1 fermer, 0 stop, 1 ouvrir), `position` (si fournie), `discreet` (interrupteur vitesse lente, si le moteur l’a)                             |
+| VenetianBlind, ExteriorVenetianBlind, AdjustableSlatsRollerShutter, pergola à lames                | `shutter`       | `state`, `position`, `tilt`                                                                                                                           |
+| Awning (store banne)                                                                               | `shutter`       | `state`, `position` (déploiement)                                                                                                                     |
+| Curtain (rideau)                                                                                   | `curtain`       | `state`, `position`                                                                                                                                   |
+| ouvrant à un seul bouton (`cycle`)                                                                 | `shutter`       | `state` seulement                                                                                                                                     |
+| moteur RTS                                                                                         | `shutter`       | `state`, sans retour d’état                                                                                                                           |
+| Light (lumière)                                                                                    | `light`         | `light` (`binary`), `brightness` si variable                                                                                                          |
+| OnOff, SwimmingPool                                                                                | `switch`        | `switch` (`binary`)                                                                                                                                   |
+| tout appareil ayant ces états                                                                      | capteurs        | `temperature`, `luminance`, `humidity`, `contact`, `motion`, `smoke`, `leak`, `battery`, `battery_low`, `co2`, `power`, `energy` (kWh), `signal` (io) |
 
 Les positions vont de 0 % fermé à 100 % ouvert, comme les compte Gladys ; Overkiz compte la fermeture (`core:ClosureState`, inversée) ou le déploiement d’un store banne (`core:DeploymentState`). Les valeurs réservées 108 (« My ») et 124 (inconnue) ne sont pas des positions. Le choix des commandes et des états par type de volet suit l’[intégration Overkiz de Home Assistant](https://github.com/home-assistant/core/tree/dev/homeassistant/components/overkiz). Identifiants externes : `ext:<selector>:device:<deviceURL en lettres, chiffres et tirets>` (par exemple `io-1234-5678-9012-12184029`), identiques sur les deux canaux ; fonctionnalités `…:state`, `…:position`, `…:tilt`, `…:light`, `…:brightness`, `…:switch`, `…:discreet` et les clés des capteurs.
 
 Batteries : `battery` lit la jauge (`core:BatteryLevelState`) quand il y en a une, sinon le mot de `core:BatteryDiscreteLevelState` (volets Velux solaires : good / medium / low / critical) ou de `core:BatteryState` (full / normal / medium / low / verylow), converti en 100 / 75 / 50 / 15 / 5 % ; `battery_low` (1 dès low) n’existe que pour ces mots. Home Assistant affiche le mot et gladys-overkiz seulement une alerte de batterie faible : les pourcentages sont une estimation (l’appli Somfy affiche 100 % pour « good »). Un mot déclaré mais jamais rempli (Velux filaire) ne donne pas de batterie.
+
+Signal radio : `signal` lit `core:RSSILevelState`, la jauge que la box tient pour chaque appareil io-homecontrol, 2 × (dBm + 100) bornée à 0-100 %, mise à jour à chaque échange radio (commande, retour d’état, relecture). Gladys l’affiche en barres d’antenne.
 
 ## Transport
 
@@ -107,9 +110,9 @@ Batteries : `battery` lit la jauge (`core:BatteryLevelState`) quand il y en a un
 
 ## Widgets
 
-![Le widget « Volet TaHoma » pour le volet du salon (jauge à 65 %, état, position « My », boutons Ouvrir, Stop, My, Fermer), la vue « Box TaHoma » de six volets et de la box sur le réseau local, et le widget « Scénarios TaHoma » avec quatre boutons (illustration générée, pas une capture d’écran)](docs/assets/widgets.fr.png)
+![Le widget « Volet TaHoma » pour le volet du salon (jauge à 65 %, état, position « My », mode discret, signal radio, boutons Ouvrir, Stop, My, Fermer), la vue « Box TaHoma » de sept volets et de la box sur le réseau local, et le widget « Scénarios TaHoma » avec quatre boutons (illustration générée, pas une capture d’écran)](docs/assets/widgets.fr.png)
 
-- **Volet TaHoma** (`cover`, réglage : un volet) : jauge en direct de la position, état, lames, position « My », batterie (volets solaires), et les boutons **Ouvrir**, **Stop**, **My** (la position favorite enregistrée dans le moteur) et **Fermer**, une ligne « Mode discret » et un bouton **Discret : oui / non** qui bascule l’interrupteur du volet (réglage `button` : `my` ou `discreet`, le bouton affiché quand le volet a les deux) ; un ouvrant à un seul bouton n’en affiche qu’un.
+- **Volet TaHoma** (`cover`, réglage : un volet) : jauge en direct de la position, état, lames, position « My », batterie (volets solaires), signal radio (moteurs io : « Fort » en vert dès 60 %, « Moyen » en orange dès 30 %, « Faible » en rouge en dessous, gardé quand le volet ne répond pas), et les boutons **Ouvrir**, **Stop**, **My** (la position favorite enregistrée dans le moteur) et **Fermer**, une ligne « Mode discret » et un bouton **Discret : oui / non** qui bascule l’interrupteur du volet (réglage `button` : `my` ou `discreet`, le bouton affiché quand le volet a les deux) ; un ouvrant à un seul bouton n’en affiche qu’un.
 - **Box TaHoma** (`overview`) : les volets ajoutés à Gladys avec leur état et leur position, le canal utilisé, le micrologiciel, les appareils muets, et un bouton **Relire les états**. Au-delà de huit volets, sept sont montrés (ceux qui bougent, sont ouverts ou muets d’abord) et une dernière carte « + N autre(s) volet(s) » nomme les autres. Réglage `names` : les volets à afficher, noms séparés par des virgules, dans cet ordre.
 - **Scénarios TaHoma** (`scenarios`, réglage : noms séparés par des virgules) : les scénarios TaHoma et des boutons pour en lancer jusqu’à quatre.
 
@@ -235,7 +238,7 @@ flowchart LR
 - **« Box introuvable sur le réseau local »** : saisissez son adresse IP, vérifiez que le mode développeur est toujours actif.
 - **« La box a refusé le jeton local »** : appuyez à nouveau sur **Activer le mode local** ou collez un nouveau jeton.
 - **« Gladys a refusé la recherche réseau »** : réinstallez l’intégration en acceptant sa découverte réseau, ou saisissez l’adresse de la box.
-- Journaux : l’onglet Logs de l’intégration ; `DEBUG=gladys-integration-sdk` pour le détail du SDK.
+- Journaux : l’onglet Logs de l’intégration (le signal radio de chaque appareil io à la première lecture, puis à chaque changement de force : `TaHoma: radio signal of Velux bureau: 98% -> 50%`) ; `DEBUG=gladys-integration-sdk` pour le détail du SDK.
 
 ## Contribuer
 
