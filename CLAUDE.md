@@ -137,11 +137,11 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
 
 - The local API has **no scenarios** (no `/actionGroups`): they are read on
   the cloud and replayed locally with `exec/apply` (commands only, no delays).
-- The local API has **no `setup/devices/states/refresh`** either, and the
-  boxes no longer read the io motors again by themselves: their states, and
-  the cloud copy of them, go stale. `advancedRefresh` (parameter `advanced`)
-  makes the box read an io device by radio; the values come back as events.
-  Its failures are not `command_failed` events (the availability says it).
+- The local API has **no `setup/devices/states/refresh`** either, and some box
+  firmware versions do not read the io motors again by themselves: their states,
+  and the cloud copy of them, go stale. `advancedRefresh` (parameter `advanced`)
+  makes the box read an io device by radio; the values come back as events. Its
+  failures are not `command_failed` events (the availability says it).
 - The local API refuses an execution mode (`exec/apply/<mode>`): never send one.
 - A wrong local token answers 401 "Not authenticated." like an expired cloud
   session: the local client turns it into a credentials error.

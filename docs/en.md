@@ -63,17 +63,19 @@ account with several boxes.
 The **Prefer the local connection** switch of Gladys (on by default) chooses
 the channel tried first.
 
-**Poll the devices locally** (off by default): the box no longer reads the
-state of the io-homecontrol motors again by itself, so covers, lights and
-plugs can stay wrong, in Gladys as in the TaHoma app. Every 5 to 60 minutes,
-as you choose, Gladys asks the box to poll them by radio, on the local
-network only: the covers with a feedback, the lights and the plugs added to
-Gladys (not the sensors), 10 per execution, never a device moving or given a
+**Poll the devices locally** (off by default): on some box firmware versions,
+the box does not read the state of the io-homecontrol motors again by itself, so
+covers, lights and plugs can stay wrong, in Gladys as in the TaHoma app. Every 5
+to 60 minutes, as you choose, Gladys asks the box to poll them by radio, on the
+local network only: the covers with a feedback, the lights and the plugs added
+to Gladys (not the sensors), 10 per execution, never a device moving or given a
 command less than 2 minutes ago. The **Read states** button of the TaHoma box
-widget and a search in the Discover tab do the same on the local network,
-even with the setting off. Each poll writes a line in the logs of the
-integration: what started it, the devices read and how many are left for
-the next round.
+widget and a search in the Discover tab do the same on the local network, even
+with the setting off. Each poll writes a line in the logs of the integration:
+what started it, the devices read and how many are left for the next round. Each
+poll adds a “Gladys Assistant (refresh)” entry to the history of the TaHoma app
+(one per 10 devices): every 5 minutes, that is about 288 entries a day. Unless
+you need it, prefer 15 or 30 minutes.
 
 ### Language
 

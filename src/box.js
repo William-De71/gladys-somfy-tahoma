@@ -17,13 +17,14 @@
 //      device is added or removed: a missed event never lasts;
 //   4. on the local API only, when the `local_refresh` setting asks for it:
 //      `advancedRefresh` sent to the io devices Gladys shows (`refreshTargets`),
-//      30 s after the connection then at the chosen interval. The boxes no
-//      longer read the io motors again by themselves, so their states (and
-//      the cloud copy of them) go stale; this command makes the box read the
-//      device by radio (main and functional parameters: position, on / off…),
-//      the new values coming back as events. The local API has no
-//      `setup/devices/states/refresh` (cloud only). A device moving or given
-//      a command less than 2 minutes ago waits for the next round.
+//      30 s after the connection then at the chosen interval. Some box
+//      firmware versions do not read the io motors again by themselves, so
+//      their states (and the cloud copy of them) go stale; this command makes
+//      the box read the device by radio (main and functional parameters:
+//      position, on / off…), the new values coming back as events. The
+//      local API has no `setup/devices/states/refresh` (cloud only). A device
+//      moving or given a command less than 2 minutes ago waits for the next
+//      round.
 // An expired listener (the box rebooted, 10 min without a fetch) is
 // registered again; any other failure drops the channel and reconnects,
 // trying the other one.
