@@ -67,6 +67,22 @@ für ein Konto mit mehreren Boxen.
 Der Schalter **Lokale Verbindung bevorzugen** von Gladys (standardmäßig an)
 legt fest, welcher Weg zuerst versucht wird.
 
+**Geräte lokal abfragen** (standardmäßig aus): Bei manchen Firmware-Versionen
+liest die Box den Zustand der io-homecontrol-Motoren nicht von selbst erneut
+aus, sodass Rollläden, Licht und Steckdosen falsch bleiben können, in Gladys wie
+in der TaHoma-App. Alle 5 bis 60 Minuten, nach Wahl, bittet Gladys die Box, sie
+per Funk abzufragen, nur im lokalen Netzwerk: die Behänge mit Rückmeldung, Licht
+und Steckdosen, die zu Gladys hinzugefügt wurden (nicht die Sensoren), 10 pro
+Ausführung, nie ein Gerät, das fährt oder vor weniger als 2 Minuten einen Befehl
+bekam. Die Taste **Zustände lesen** des Widgets TaHoma-Box und eine Suche im Tab
+Erkennung tun dasselbe im lokalen Netzwerk, auch wenn die Einstellung aus ist.
+Jede Abfrage schreibt eine Zeile in die Logs der Integration: was sie ausgelöst
+hat, die gelesenen Geräte und wie viele auf die nächste Runde warten. Jede
+Abfrage fügt dem Verlauf der TaHoma-App einen Eintrag „Gladys Assistant
+(refresh)“ hinzu (einen pro 10 Geräte): Alle 5 Minuten sind das etwa 288
+Einträge am Tag. Wählen Sie lieber 15 oder 30 Minuten, wenn Sie es nicht öfter
+brauchen.
+
 ### Sprache
 
 Gladys teilt der Integration bei einer Suche oder einer Szene Ihre Sprache
@@ -93,7 +109,8 @@ hinzu.
 | Sensoren                                                       | Temperatur, Lichtstärke, Luftfeuchtigkeit, Öffnung, Bewegung, Rauch, Wasserleck, Batterie und schwache Batterie, CO2, Leistung, Energiezähler (kWh), Funksignal (io) |
 
 Positionen geben an, wie weit geöffnet ist (100 % = offen), wie überall in
-Gladys. Die Box meldet Änderungen selbst: Nichts wird abgefragt.
+Gladys. Die Box meldet Änderungen selbst: Nichts wird abgefragt, außer Sie schalten
+**Geräte lokal abfragen** ein.
 
 Batterien: Die meisten Geräte (solarbetriebene Velux-Rollläden, Sirenen,
 IO-Sensoren) liefern keinen Prozentwert, nur eine Stufe in Worten. Die

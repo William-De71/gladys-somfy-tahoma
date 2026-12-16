@@ -335,8 +335,18 @@ test('configuration: typed address, PIN, preference, what changed', () => {
     cloud: false,
     local: true,
     preference: false,
+    refresh: false,
     language: false,
   });
+  // local_refresh: minutes, off by default and for any value not offered.
+  assert.equal(config.localRefreshMinutes, null);
+  assert.equal(normalizeConfig({ local_refresh: '15' }).localRefreshMinutes, 15);
+  assert.equal(normalizeConfig({ local_refresh: 'off' }).localRefreshMinutes, null);
+  assert.equal(normalizeConfig({ local_refresh: '7' }).localRefreshMinutes, null);
+  assert.equal(
+    diffConfig(config, normalizeConfig({ ...config, local_refresh: '60' })).refresh,
+    true,
+  );
 });
 
 test('mDNS: only gateway_pin identifies a box, IPv4 only', async () => {

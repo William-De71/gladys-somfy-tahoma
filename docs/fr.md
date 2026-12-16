@@ -65,6 +65,22 @@ que pour un compte avec plusieurs box.
 L’interrupteur **Préférer la connexion locale** de Gladys (activé par défaut)
 choisit le canal essayé en premier.
 
+**Interroger les appareils en local** (désactivé par défaut) : sur certaines
+versions du micrologiciel de la box, l’état des moteurs io-homecontrol n’est pas
+relu de lui-même, si bien que volets, lumières et prises peuvent rester faux,
+dans Gladys comme dans l’application TaHoma. Toutes les 5 à 60 minutes, au
+choix, Gladys demande à la box de les interroger par radio, sur le réseau local
+seulement : les volets avec retour d’état, les lumières et les prises ajoutés à
+Gladys (pas les capteurs), 10 par exécution, jamais un appareil qui bouge ou qui
+a reçu une commande il y a moins de 2 minutes. Le bouton **Relire les états** du
+widget Box TaHoma et une recherche dans l’onglet Découverte font de même sur le
+réseau local, même avec le réglage désactivé. Chaque interrogation écrit une
+ligne dans les journaux de l’intégration : ce qui l’a lancée, les appareils lus
+et combien sont remis au tour suivant. Chaque interrogation ajoute une entrée
+« Gladys Assistant (refresh) » à l’historique de l’application TaHoma (une par
+tranche de 10 appareils) : toutes les 5 minutes, cela fait environ 288 entrées
+par jour. Sauf besoin, préférez 15 ou 30 minutes.
+
 ### Langue
 
 Gladys ne transmet pas votre langue à l’intégration lors d’une recherche ou
@@ -91,7 +107,8 @@ que vous voulez.
 | Capteurs                                                                 | Température, luminosité, humidité, ouverture, mouvement, fumée, fuite d’eau, batterie et batterie faible, CO2, puissance, index d’énergie (kWh), signal radio (io) |
 
 Les positions indiquent l’ouverture (100 % = ouvert), comme partout dans
-Gladys. La box pousse les changements : rien n’est interrogé en boucle.
+Gladys. La box pousse les changements : rien n’est interrogé en boucle, sauf si
+vous activez **Interroger les appareils en local**.
 
 Batteries : la plupart des appareils (volets Velux solaires, sirènes,
 capteurs IO) ne donnent pas de pourcentage, seulement un niveau en mots.

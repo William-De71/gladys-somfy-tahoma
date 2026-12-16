@@ -257,6 +257,80 @@
       }
     },
     {
+      "key": "local_refresh",
+      "type": "select",
+      "required": false,
+      "default": "off",
+      "label": {
+        "en": "Poll the devices locally",
+        "fr": "Interroger les appareils en local",
+        "de": "Geräte lokal abfragen",
+        "es": "Consultar los dispositivos en local"
+      },
+      "description": {
+        "en": "On some box firmware versions, the box does not read the state of the io-homecontrol motors again by itself: covers, lights and plugs can stay wrong, in Gladys as in the TaHoma app. At this interval, Gladys asks the box to poll them by radio, on the local network only, for the devices added to Gladys (not the sensors).",
+        "fr": "Sur certaines versions du micrologiciel de la box, l’état des moteurs io-homecontrol n’est pas relu de lui-même : volets, lumières et prises peuvent rester faux, dans Gladys comme dans l’application TaHoma. À cet intervalle, Gladys demande à la box de les interroger par radio, sur le réseau local seulement, pour les appareils ajoutés à Gladys (pas les capteurs).",
+        "de": "Bei manchen Firmware-Versionen liest die Box den Zustand der io-homecontrol-Motoren nicht von selbst erneut aus: Rollläden, Licht und Steckdosen können falsch bleiben, in Gladys wie in der TaHoma-App. In diesem Abstand bittet Gladys die Box, sie per Funk abzufragen, nur im lokalen Netzwerk, für die zu Gladys hinzugefügten Geräte (nicht die Sensoren).",
+        "es": "En algunas versiones del firmware de la caja, el estado de los motores io-homecontrol no se vuelve a leer por sí solo: persianas, luces y enchufes pueden quedar erróneos, en Gladys como en la aplicación TaHoma. Con este intervalo, Gladys pide a la caja que los consulte por radio, solo en la red local, para los dispositivos añadidos a Gladys (no los sensores)."
+      },
+      "options": [
+        {
+          "value": "off",
+          "label": {
+            "en": "Off",
+            "fr": "Désactivée",
+            "de": "Aus",
+            "es": "Desactivado"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "Every 5 minutes",
+            "fr": "Toutes les 5 minutes",
+            "de": "Alle 5 Minuten",
+            "es": "Cada 5 minutos"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "Every 10 minutes",
+            "fr": "Toutes les 10 minutes",
+            "de": "Alle 10 Minuten",
+            "es": "Cada 10 minutos"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "Every 15 minutes",
+            "fr": "Toutes les 15 minutes",
+            "de": "Alle 15 Minuten",
+            "es": "Cada 15 minutos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "Every 30 minutes",
+            "fr": "Toutes les 30 minutes",
+            "de": "Alle 30 Minuten",
+            "es": "Cada 30 minutos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "Every hour",
+            "fr": "Toutes les heures",
+            "de": "Jede Stunde",
+            "es": "Cada hora"
+          }
+        }
+      ]
+    },
+    {
       "key": "language",
       "type": "select",
       "required": false,

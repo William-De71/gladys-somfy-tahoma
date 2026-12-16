@@ -17,7 +17,7 @@ Your Somfy TaHoma box (TaHoma, TaHoma Switch, Connexoon) in Gladys Assistant: ro
 - **One click local mode**: from the TaHoma account, the configuration button turns the Developer Mode of the box on and creates a local token named "Gladys Assistant". A token made in the TaHoma app can also be pasted.
 - **Discovery**: the box is found by the mDNS search of Gladys (`_kizboxdev._tcp`, PIN in the TXT record), an address can be typed; every device the box knows is offered in the Discover tab.
 - **Covers** (state, position, slats, "My"), **lights** (on / off, intensity), **plugs**, **sensors** (temperature, light, humidity, opening, motion, smoke, water leak, battery, CO2, power, energy index).
-- **Pushed states**: the event listener of the box, fetched every 2 s on the local network, every 30 s on the cloud (2 s for a minute after a command); nothing is polled by Gladys.
+- **Pushed states**: the event listener of the box, fetched every 2 s on the local network, every 30 s on the cloud (2 s for a minute after a command); nothing is polled by Gladys, except with the `local_refresh` setting (off by default), which has the io devices read again by radio at a chosen interval, on the local network only.
 - **Three dashboard widgets**: one cover with its buttons and "My" position, the box and its covers at a glance, the TaHoma scenarios with run buttons.
 - **Radio signal** of the io-homecontrol devices, as antenna bars on their page, in green, orange or red in the cover widget, and in the logs.
 - **Three scene triggers** (a command failed, a device stops or resumes answering, the box is lost or back) and **four scene actions** (run a TaHoma scenario, replayed locally in local mode; send a command such as "My"; set the "My" position; move a cover in discreet mode).
@@ -150,17 +150,20 @@ Examples:
 
 ## Configuration
 
-| Field         | Type   | Default  | Meaning                                                                  |
-| ------------- | ------ | -------- | ------------------------------------------------------------------------ |
-| `region`      | select | `europe` | region of the account: `europe`, `north_america`, `oceania`              |
-| `username`    | string | empty    | e-mail of the TaHoma app                                                 |
-| `password`    | secret | empty    | password of the TaHoma app                                               |
-| `local_token` | secret | empty    | token of the Developer Mode (not needed with the button below)           |
-| `local_host`  | string | empty    | IP address of the box (`IP` or `IP:port`), only if mDNS does not find it |
-| `gateway_pin` | string | empty    | PIN of the box, only for an account with several boxes                   |
-| `language`    | select | `en`     | language of the feature names and of the scene errors                    |
+| Field           | Type   | Default  | Meaning                                                                                                                                                      |
+| --------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `region`        | select | `europe` | region of the account: `europe`, `north_america`, `oceania`                                                                                                  |
+| `username`      | string | empty    | e-mail of the TaHoma app                                                                                                                                     |
+| `password`      | secret | empty    | password of the TaHoma app                                                                                                                                   |
+| `local_token`   | secret | empty    | token of the Developer Mode (not needed with the button below)                                                                                               |
+| `local_host`    | string | empty    | IP address of the box (`IP` or `IP:port`), only if mDNS does not find it                                                                                     |
+| `gateway_pin`   | string | empty    | PIN of the box, only for an account with several boxes                                                                                                       |
+| `local_refresh` | select | `off`    | poll by radio the io devices added to Gladys: `off`, `5`, `10`, `15`, `30`, `60` minutes (local API only; the **Read states** button and a search do it too) |
+| `language`      | select | `en`     | language of the feature names and of the scene errors                                                                                                        |
 
 Buttons of the configuration page: **Test the connection** (connects again and tells which channel answers, why the other one does not, how many devices and scenarios) and **Enable the local mode** (Developer Mode on and a "Gladys Assistant" token, through the account).
+
+With `local_refresh`, each poll writes a line in the logs of the integration: `TaHoma: periodic local read (every 5 min): the box reads 3 io device(s) by radio: …`, then, if any, how many devices are left for the next round (moving or commanded less than 2 minutes ago).
 
 ## Usage
 

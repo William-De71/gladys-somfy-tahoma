@@ -52,7 +52,7 @@ index.js                     SDK wiring only: createApp(gladys) + connect + star
 src/app.js                   every handler: discovery, transports, status, commands,
                              scene events and actions, widgets, configuration buttons
 src/box.js                   the box: channel choice and fallback, event listener loop,
-                             resync, scenarios, local token creation
+                             resync, scenarios, local token creation, io refresh rounds
 src/devices.js               TaHoma device -> Gladys device (features), values, commands
 src/states.js                state publication: created devices only, coalesced, 240/min, 429 pause
 src/scenes.js                scene trigger / action keys, data, failures of an execution
@@ -102,7 +102,10 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
   token renews the access token), events fetched every 30 s on the cloud
   (2 s for a minute after a command), a minute of pause on a rate limit, 30
   minutes on refused credentials. Local: fetch every 2 s (Somfy: "once every
-  second at most"), setup every 10 minutes.
+  second at most"), setup every 10 minutes; `advancedRefresh` only at the
+  `local_refresh` interval (off by default) and on **Read states** or a
+  scan, only on the local API, only for the covers, lights and plugs added to Gladys, 10 devices per
+  execution, never a device moving or commanded less than 2 minutes ago.
 - **Configuration buttons**: a button that did not do its job throws an
   `ActionFailure` with the multi-language message (Gladys shows it in red, in
   the user's language); a returned message is shown in green, as a success.
@@ -134,6 +137,11 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
 
 - The local API has **no scenarios** (no `/actionGroups`): they are read on
   the cloud and replayed locally with `exec/apply` (commands only, no delays).
+- The local API has **no `setup/devices/states/refresh`** either, and some box
+  firmware versions do not read the io motors again by themselves: their states,
+  and the cloud copy of them, go stale. `advancedRefresh` (parameter `advanced`)
+  makes the box read an io device by radio; the values come back as events. Its
+  failures are not `command_failed` events (the availability says it).
 - The local API refuses an execution mode (`exec/apply/<mode>`): never send one.
 - A wrong local token answers 401 "Not authenticated." like an expired cloud
   session: the local client turns it into a credentials error.
