@@ -74,10 +74,9 @@ una orden hace menos de 2 minutos. El botón **Leer estados** del widget Caja
 TaHoma y una búsqueda en la pestaña Descubrir hacen lo mismo en la red local,
 incluso con el ajuste desactivado. Cada consulta escribe una línea en los
 registros de la integración: qué la lanzó, los dispositivos leídos y cuántos
-esperan a la siguiente ronda. Cada consulta añade una entrada «Gladys Assistant
-(refresh)» al historial de la aplicación TaHoma (una por cada 10 dispositivos):
-cada 5 minutos, son unas 288 entradas al día. Salvo necesidad, prefiera 15 o 30
-minutos.
+esperan a la siguiente ronda. Estas consultas no aparecen en el historial de la
+aplicación TaHoma. Cada una hace que la caja se comunique por radio con todos
+los dispositivos afectados: salvo necesidad, prefiera 15 o 30 minutos.
 
 ### Idioma
 
