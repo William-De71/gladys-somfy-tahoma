@@ -72,10 +72,10 @@ to Gladys (not the sensors), 10 per execution, never a device moving or given a
 command less than 2 minutes ago. The **Read states** button of the TaHoma box
 widget and a search in the Discover tab do the same on the local network, even
 with the setting off. Each poll writes a line in the logs of the integration:
-what started it, the devices read and how many are left for the next round. Each
-poll adds a “Gladys Assistant (refresh)” entry to the history of the TaHoma app
-(one per 10 devices): every 5 minutes, that is about 288 entries a day. Unless
-you need it, prefer 15 or 30 minutes.
+what started it, the devices read and how many are left for the next round.
+These polls do not show in the history of the TaHoma app. Each one makes the box
+exchange by radio with every device concerned: unless you need it, prefer 15 or
+30 minutes.
 
 ### Language
 

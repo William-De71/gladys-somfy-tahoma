@@ -77,11 +77,10 @@ Ausführung, nie ein Gerät, das fährt oder vor weniger als 2 Minuten einen Bef
 bekam. Die Taste **Zustände lesen** des Widgets TaHoma-Box und eine Suche im Tab
 Erkennung tun dasselbe im lokalen Netzwerk, auch wenn die Einstellung aus ist.
 Jede Abfrage schreibt eine Zeile in die Logs der Integration: was sie ausgelöst
-hat, die gelesenen Geräte und wie viele auf die nächste Runde warten. Jede
-Abfrage fügt dem Verlauf der TaHoma-App einen Eintrag „Gladys Assistant
-(refresh)“ hinzu (einen pro 10 Geräte): Alle 5 Minuten sind das etwa 288
-Einträge am Tag. Wählen Sie lieber 15 oder 30 Minuten, wenn Sie es nicht öfter
-brauchen.
+hat, die gelesenen Geräte und wie viele auf die nächste Runde warten. Diese
+Abfragen erscheinen nicht im Verlauf der TaHoma-App. Bei jeder tauscht sich die
+Box per Funk mit allen betroffenen Geräten aus: Wählen Sie lieber 15 oder 30
+Minuten, wenn Sie es nicht öfter brauchen.
 
 ### Sprache
 

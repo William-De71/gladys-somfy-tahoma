@@ -76,10 +76,10 @@ a reçu une commande il y a moins de 2 minutes. Le bouton **Relire les états** 
 widget Box TaHoma et une recherche dans l’onglet Découverte font de même sur le
 réseau local, même avec le réglage désactivé. Chaque interrogation écrit une
 ligne dans les journaux de l’intégration : ce qui l’a lancée, les appareils lus
-et combien sont remis au tour suivant. Chaque interrogation ajoute une entrée
-« Gladys Assistant (refresh) » à l’historique de l’application TaHoma (une par
-tranche de 10 appareils) : toutes les 5 minutes, cela fait environ 288 entrées
-par jour. Sauf besoin, préférez 15 ou 30 minutes.
+et combien sont remis au tour suivant. Ces interrogations n’apparaissent pas
+dans l’historique de l’application TaHoma. Chacune fait échanger la box par
+radio avec tous les appareils concernés : sauf besoin, préférez 15 ou 30
+minutes.
 
 ### Langue
 

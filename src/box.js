@@ -71,7 +71,8 @@ export const DEFAULT_TIMINGS = {
 // marked for a full refresh (box firmware, IOSettingsUtils.advancedRefresh).
 export const REFRESH_COMMAND = { name: 'advancedRefresh', parameters: ['advanced'] };
 export const REFRESH_LABEL = 'Gladys Assistant (refresh)';
-// Devices per execution: one entry in the TaHoma history per 10 devices.
+// Devices per execution. These executions do not show in the history of the
+// TaHoma app (seen on a real box).
 const REFRESH_BATCH = 10;
 
 export const TOKEN_LABEL = 'Gladys Assistant';
